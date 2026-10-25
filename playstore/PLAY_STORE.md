@@ -28,7 +28,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | ----- | ---- | ---------------- |
 | App icon | `icon-512.png` | 512×512 PNG (32-bit) ✓ |
 | Feature graphic | `feature-graphic-1024x500.png` | 1024×500 PNG ✓ |
-| Phone screenshots | _to capture_ | 2–8 images, 16:9 or 9:16, min 320px — see below |
+| Phone screenshots | `screenshots/1-…8-*.png` (1.1) | 8 images, 1080×2160 (Play's 2:1 aspect limit) ✓ |
 
 ### Screenshots (must be captured from a running build)
 
@@ -39,7 +39,9 @@ Play requires at least 2 phone screenshots. Capture real ones (Play rejects plac
 adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png
 ```
 
-Capture: **My Exams**, **Catalog**, a **bundle detail**, the **exam runner** (a question), and a **scored result**.
+Capture at 1080×2160 (`adb shell wm size 1080x2160`) — 1080×2400 breaks Play's 2:1 limit.
+1.1 set: My Exams, Practice mode answer, sequencing question, Exam mode (timer), Review Screen,
+score report, History, sign-in. There is no catalog any more — don't capture purchase screens.
 
 ## Store listing copy
 

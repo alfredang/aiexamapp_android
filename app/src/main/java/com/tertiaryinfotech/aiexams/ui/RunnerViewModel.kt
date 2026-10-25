@@ -146,6 +146,12 @@ class RunnerViewModel(private val api: ApiClient, val attemptId: String) : ViewM
         }
     }
 
+    /** Practice mode after a resume: re-show the answer for a question answered earlier. */
+    fun ensureReveal(q: Question) {
+        if (mode != ExamMode.PRACTICE || reveals.containsKey(q.id) || checking == q.id || !isAnswered(q)) return
+        reveal(q, answers[q.id].orEmpty())
+    }
+
     /** Practice mode: save the answer and show whether it was right. */
     private fun reveal(q: Question, answer: List<String>) {
         checking = q.id

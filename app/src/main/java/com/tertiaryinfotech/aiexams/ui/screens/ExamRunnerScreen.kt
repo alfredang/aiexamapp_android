@@ -359,7 +359,7 @@ private fun StatusStrip(vm: RunnerViewModel) {
 @Composable
 private fun QuestionBody(vm: RunnerViewModel, q: Question, isExam: Boolean) {
     val scroll = rememberScrollState()
-    LaunchedEffect(q.id) { scroll.scrollTo(0) }
+    LaunchedEffect(q.id) { scroll.scrollTo(0); vm.ensureReveal(q) }
     val reveal = vm.reveals[q.id]
     val answer = vm.answers[q.id].orEmpty()
     val flagged = vm.flags[q.id] == true
