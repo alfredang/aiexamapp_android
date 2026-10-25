@@ -6,7 +6,6 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
-import retrofit2.http.Query
 
 /**
  * Retrofit interface for the mobile API. Authorized endpoints take an explicit
@@ -17,17 +16,17 @@ interface ApiService {
     @POST("api/mobile/auth/login")
     suspend fun login(@Body body: Map<String, String>): AuthResponse
 
-    @POST("api/mobile/auth/register")
-    suspend fun register(@Body body: Map<String, String>): AuthResponse
+    @POST("api/mobile/auth/code/request")
+    suspend fun requestCode(@Body body: CodeRequest): OkResponse
 
-    @GET("api/mobile/catalog")
-    suspend fun catalog(
-        @Query("q") query: String? = null,
-        @Query("vendor") vendor: String? = null,
-    ): CatalogResponse
+    @POST("api/mobile/auth/code/verify")
+    suspend fun verifyCode(@Body body: CodeVerifyRequest): AuthResponse
 
     @GET("api/mobile/library")
     suspend fun library(@Header("Authorization") auth: String): LibraryResponse
+
+    @GET("api/mobile/attempts")
+    suspend fun history(@Header("Authorization") auth: String): HistoryResponse
 
     @POST("api/mobile/attempts/start")
     suspend fun startAttempt(
@@ -47,11 +46,17 @@ interface ApiService {
         @Body body: AnswerRequest,
     ): AnswerResponse
 
+    @POST("api/mobile/attempts/mark")
+    suspend fun mark(
+        @Header("Authorization") auth: String,
+        @Body body: MarkRequest,
+    ): SavedFlag
+
     @POST("api/mobile/attempts/submit")
     suspend fun submit(
         @Header("Authorization") auth: String,
         @Body body: SubmitRequest,
-    ): AttemptScore
+    ): SubmitResponse
 
     @DELETE("api/mobile/account")
     suspend fun deleteAccount(@Header("Authorization") auth: String): DeleteAccountResponse

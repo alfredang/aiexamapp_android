@@ -7,15 +7,12 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tertiaryinfotech.aiexams.data.ApiClient
-import com.tertiaryinfotech.aiexams.data.ApiException
+import com.tertiaryinfotech.aiexams.data.AuthResponse
 import com.tertiaryinfotech.aiexams.data.SessionStore
 import com.tertiaryinfotech.aiexams.data.User
 import kotlinx.coroutines.launch
 
-/**
- * Holds auth state as Compose state and exposes the token-bound [ApiClient] to
- * all screens. Mirrors the iOS SessionStore's observable behaviour.
- */
+/** Auth state as Compose state, plus the token-bound [ApiClient] every screen uses. */
 class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     private val store = SessionStore(app)
@@ -24,13 +21,16 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var user by mutableStateOf<User?>(null)
         private set
-    var errorMessage by mutableStateOf<String?>(null)
     var isReady by mutableStateOf(false)
         private set
 
     val api: ApiClient get() = store.api
 
+    /** Owned exams + history, shared by the My Exams and History tabs. */
+    val exams = ExamsState { store.api }
+
     init {
+        store.api.onUnauthorized = { if (token != null) signOut() }
         viewModelScope.launch {
             store.restore()
             token = store.token
@@ -39,27 +39,16 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Returns true on success. On failure sets [errorMessage]. */
-    suspend fun login(email: String, password: String): Boolean =
-        authenticate { store.login(email, password) }
-
-    suspend fun register(name: String, email: String, password: String): Boolean =
-        authenticate { store.register(name, email, password) }
-
-    private suspend fun authenticate(action: suspend () -> Unit): Boolean = try {
-        action()
+    suspend fun signIn(response: AuthResponse) {
+        store.persist(response)
         token = store.token
         user = store.user
-        errorMessage = null
-        true
-    } catch (e: ApiException) {
-        errorMessage = e.message
-        false
     }
 
     fun signOut() {
         viewModelScope.launch {
             store.signOut()
+            exams.clear()
             token = null
             user = null
         }

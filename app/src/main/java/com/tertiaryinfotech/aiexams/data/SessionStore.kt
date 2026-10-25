@@ -10,8 +10,8 @@ import kotlinx.serialization.json.Json
 private val Context.dataStore by preferencesDataStore(name = "ai_exams_session")
 
 /**
- * Persists the auth token + user, exposes an [ApiClient] bound to the current
- * token, and holds the in-memory auth state. Mirrors the iOS SessionStore.
+ * Persists the auth token (Keystore-encrypted) and user, and exposes an
+ * [ApiClient] bound to the current token.
  */
 class SessionStore(private val appContext: Context) {
 
@@ -24,28 +24,26 @@ class SessionStore(private val appContext: Context) {
     @Volatile var user: User? = null
         private set
 
-    val api: ApiClient get() = ApiClient(tokenProvider = { token })
+    val api: ApiClient = ApiClient(tokenProvider = { token })
 
     /** Loads any persisted session into memory. Call once on app start. */
     suspend fun restore() {
         val prefs = appContext.dataStore.data.first()
-        token = prefs[tokenKey]
+        val stored = prefs[tokenKey]
+        token = stored?.let { TokenCipher.decrypt(it) }
         user = prefs[userKey]?.let { runCatching { json.decodeFromString<User>(it) }.getOrNull() }
+        if (token == null || user == null) {
+            signOut()
+        } else if (!stored!!.startsWith("v1:")) {
+            persist(AuthResponse(token!!, user!!))
+        }
     }
 
-    suspend fun login(email: String, password: String) {
-        persist(api.login(email, password))
-    }
-
-    suspend fun register(name: String, email: String, password: String) {
-        persist(api.register(name, email, password))
-    }
-
-    private suspend fun persist(response: AuthResponse) {
+    suspend fun persist(response: AuthResponse) {
         token = response.token
         user = response.user
         appContext.dataStore.edit { prefs ->
-            prefs[tokenKey] = response.token
+            prefs[tokenKey] = TokenCipher.encrypt(response.token)
             prefs[userKey] = json.encodeToString(User.serializer(), response.user)
         }
     }

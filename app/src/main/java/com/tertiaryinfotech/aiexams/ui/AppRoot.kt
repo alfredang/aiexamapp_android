@@ -1,26 +1,19 @@
 package com.tertiaryinfotech.aiexams.ui
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
-import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -28,68 +21,50 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.tertiaryinfotech.aiexams.data.CatalogBundle
-import com.tertiaryinfotech.aiexams.ui.screens.AboutScreen
 import com.tertiaryinfotech.aiexams.ui.screens.AccountScreen
-import com.tertiaryinfotech.aiexams.ui.screens.CatalogDetailScreen
-import com.tertiaryinfotech.aiexams.ui.screens.CatalogScreen
+import com.tertiaryinfotech.aiexams.ui.screens.AuthScreen
 import com.tertiaryinfotech.aiexams.ui.screens.ExamRunnerScreen
-import com.tertiaryinfotech.aiexams.ui.screens.FeedbackScreen
-import com.tertiaryinfotech.aiexams.ui.screens.LibraryScreen
-import com.tertiaryinfotech.aiexams.ui.screens.StartExamArgs
-import com.tertiaryinfotech.aiexams.ui.screens.StartExamScreen
+import com.tertiaryinfotech.aiexams.ui.screens.HistoryScreen
+import com.tertiaryinfotech.aiexams.ui.screens.MyExamsScreen
+import com.tertiaryinfotech.aiexams.ui.screens.ResultsScreen
 
-private sealed class Tab(val route: String, val label: String, val icon: ImageVector) {
-    data object Library : Tab("library", "My Exams", Icons.AutoMirrored.Filled.ListAlt)
-    data object Catalog : Tab("catalog", "Catalog", Icons.Filled.Search)
-    data object Account : Tab("account", "Account", Icons.Filled.Person)
-    data object Feedback : Tab("feedback", "Feedback", Icons.Filled.Forum)
-    data object About : Tab("about", "About", Icons.Filled.Info)
+private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
+    Exams("exams", "My Exams", Icons.AutoMirrored.Filled.ListAlt),
+    History("history", "History", Icons.Filled.History),
+    Account("account", "Account", Icons.Filled.Person),
 }
 
-private val tabs = listOf(Tab.Library, Tab.Catalog, Tab.Account, Tab.Feedback, Tab.About)
-
-@OptIn(ExperimentalMaterial3Api::class)
+/** Signed out → sign-in screen. Signed in → three tabs plus the full-screen runner and score report. */
 @Composable
 fun AppRoot(session: SessionViewModel) {
-    val navController = rememberNavController()
-
-    // Transient holders for navigation arguments that aren't plain strings.
-    var selectedBundle by remember { mutableStateOf<CatalogBundle?>(null) }
-    var startArgs by remember { mutableStateOf<StartExamArgs?>(null) }
-
-    val backStack by navController.currentBackStackEntryAsState()
-    val currentRoute = backStack?.destination?.route
-    val showBottomBar = currentRoute in tabs.map { it.route }
-    val title = when (currentRoute) {
-        Tab.Library.route -> "My Exams"
-        Tab.Catalog.route -> "Catalog"
-        Tab.Account.route -> "Account"
-        Tab.Feedback.route -> "Feedback"
-        Tab.About.route -> "About"
-        "catalog_detail" -> selectedBundle?.code ?: "Bundle"
-        "start_exam" -> startArgs?.code ?: "Exam"
-        else -> "AI Exams"
+    if (session.token == null) {
+        AuthScreen(session)
+        return
     }
 
+    val nav = rememberNavController()
+    val backStack by nav.currentBackStackEntryAsState()
+    val route = backStack?.destination?.route
+    val showBar = Tab.entries.any { it.route == route }
+
+    fun openAttempt(id: String) = nav.navigate("runner/$id") { launchSingleTop = true }
+
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(title = { Text(title) })
-        },
+        contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            if (showBottomBar) {
+            if (showBar) {
                 NavigationBar {
-                    tabs.forEach { tab ->
+                    Tab.entries.forEach { tab ->
                         NavigationBarItem(
-                            selected = currentRoute == tab.route,
+                            selected = route == tab.route,
                             onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                nav.navigate(tab.route) {
+                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            icon = { Icon(tab.icon, contentDescription = null) },
                             label = { Text(tab.label) },
                         )
                     }
@@ -97,53 +72,31 @@ fun AppRoot(session: SessionViewModel) {
             }
         },
     ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = Tab.Library.route,
-            modifier = Modifier.fillMaxSize().padding(padding),
-        ) {
-            composable(Tab.Library.route) {
-                LibraryScreen(session) { args ->
-                    startArgs = args
-                    navController.navigate("start_exam")
-                }
-            }
-            composable(Tab.Catalog.route) {
-                CatalogScreen(session) { bundle ->
-                    selectedBundle = bundle
-                    navController.navigate("catalog_detail")
-                }
+        NavHost(nav, startDestination = Tab.Exams.route, modifier = Modifier.fillMaxSize().padding(padding)) {
+            composable(Tab.Exams.route) { MyExamsScreen(session, openAttempt = ::openAttempt) }
+            composable(Tab.History.route) {
+                HistoryScreen(session, openResults = { nav.navigate("results/$it") }, openAttempt = ::openAttempt)
             }
             composable(Tab.Account.route) { AccountScreen(session) }
-            composable(Tab.Feedback.route) { FeedbackScreen() }
-            composable(Tab.About.route) { AboutScreen() }
-
-            composable("catalog_detail") {
-                selectedBundle?.let { bundle ->
-                    CatalogDetailScreen(bundle) { exam ->
-                        startArgs = StartExamArgs(
-                            examId = exam.id,
-                            title = exam.title,
-                            code = exam.code,
-                            mode = com.tertiaryinfotech.aiexams.data.ExamMode.PRACTICE,
-                            teaser = true,
-                        )
-                        navController.navigate("start_exam")
-                    }
-                }
+            composable("runner/{attemptId}") { entry ->
+                val id = entry.arguments?.getString("attemptId").orEmpty()
+                ExamRunnerScreen(
+                    session, id,
+                    onExit = { nav.popBackStack() },
+                    onSubmitted = { done ->
+                        nav.navigate("results/$done") { popUpTo("runner/{attemptId}") { inclusive = true } }
+                    },
+                )
             }
-
-            composable("start_exam") {
-                startArgs?.let { args ->
-                    StartExamScreen(session, args) { attemptId ->
-                        navController.navigate("exam_runner/$attemptId")
-                    }
-                }
-            }
-
-            composable("exam_runner/{attemptId}") { entry ->
-                val attemptId = entry.arguments?.getString("attemptId").orEmpty()
-                ExamRunnerScreen(session, attemptId)
+            composable("results/{attemptId}") { entry ->
+                val id = entry.arguments?.getString("attemptId").orEmpty()
+                ResultsScreen(
+                    session, id,
+                    onBack = { nav.popBackStack() },
+                    onRetake = { next ->
+                        nav.navigate("runner/$next") { popUpTo("results/{attemptId}") { inclusive = true } }
+                    },
+                )
             }
         }
     }

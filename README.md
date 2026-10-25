@@ -4,7 +4,7 @@ Native **Kotlin + Jetpack Compose** client for Tertiary AI Exams mobile practice
 
 It talks to the same backend (`https://exams.tertiaryinfotech.com`) and mirrors every feature of the iOS client.
 
-> **Status:** Submitted to Google Play — **Closed testing** (in review). See [CHANGELOG.md](CHANGELOG.md).
+> **Status:** 1.1 (versionCode 3) is built for Google Play production on the corporate developer account (Tertiary Infotech Academy Pte Ltd). The app is being transferred there from the personal account. See [CHANGELOG.md](CHANGELOG.md).
 
 <p>
   <img src="screenshot.png" alt="AI Exams — About screen" width="280">
@@ -12,17 +12,18 @@ It talks to the same backend (`https://exams.tertiaryinfotech.com`) and mirrors 
 
 ## Scope
 
-- Register and sign in with email/password.
-- Browse the public exam catalog without checkout or payment actions.
-- View purchased practice exams from the user's existing entitlements ("My Exams").
-- Start free teasers from catalog entries.
-- Start purchased exams in **Practice** mode or **Exam** mode.
-- Save answers, reveal explanations in Practice mode, and submit for scoring.
-- Account management: open the website, sign out, delete account.
-- **About** tab with app, developer, and version info.
-- **Feedback** tab that opens WhatsApp (+65 8866 6375) for feature requests and bug reports.
+The app does one job: customers take the practice exams **they already own** on the move, and review how they did. Buying practice exams or exam vouchers happens only on the website. The app has no catalog, checkout or admin features, and no links to buying.
 
-> Purchases, payments, invoices, and vouchers stay on the website. This app is for mobile practice only.
+- **Sign in** with a one-time email code (passwordless), or **create an account** with full name + email. Password sign-in stays available (used by store reviewers' demo account).
+- **My Exams** — owned practice exams with best/latest score and one-tap **Exam mode** (timed, primary) or **Practice mode**; unfinished attempts resume.
+- **Exam mode** — countdown from the server's `remainingSec`, flag for review, Review Screen (Completed / Flagged / Incomplete, Review All / Review Flagged / Submit Exam), submit only when every question is answered, auto-submit at 0, domain hidden until results.
+- **Practice mode** — correct answer, explanation, exam domain and references revealed as soon as a question is answered; finish any time.
+- Question types: single answer, multiple select ("Select N answers"), true/false, sequencing (tap Step 1…N in order).
+- **Score report** — correct / total, PASS / FAIL, domains weakest first, review list (All / Missed / Flagged), Retake.
+- **History** — per-exam best / average / latest and domain performance, every attempt.
+- **Account** — profile, WhatsApp feedback, privacy policy, about/version, sign out, in-app account deletion.
+
+Every answer is saved to the server as you go (`/api/mobile/attempts/answer`), and scores come from `/api/mobile/attempts/submit` — never computed on the device.
 
 ## Tech stack
 
@@ -33,16 +34,16 @@ It talks to the same backend (`https://exams.tertiaryinfotech.com`) and mirrors 
 | Navigation     | Navigation Compose (bottom tabs + nested routes) |
 | Networking     | Retrofit 2.11 + OkHttp |
 | JSON           | kotlinx.serialization |
-| Persistence    | DataStore (auth token + user) |
-| Min / Target   | Android 7.0 (API 24) / Android 15 (API 35) |
+| Persistence    | DataStore; token encrypted with an Android Keystore AES-GCM key |
+| Min / Target   | Android 7.0 (API 24) / Android 16 (API 36) |
 
 ## Architecture
 
 ```
-data/        ApiModels · ApiService (Retrofit) · ApiClient · SessionStore (DataStore)
-ui/          SessionViewModel · AppRoot (Scaffold + NavHost)
-ui/theme/    Brand palette ported from the iOS Theme
-ui/screens/  Auth · Catalog (+ detail) · Library · StartExam · ExamRunner · Account · Feedback · About
+data/        ApiModels · ApiService (Retrofit) · ApiClient · SessionStore (DataStore) · TokenCipher (Keystore)
+ui/          SessionViewModel · ExamsState (library + history) · RunnerViewModel · AppRoot (tabs + NavHost)
+ui/theme/    Brand palette (light + navy dark), pass/fail colours
+ui/screens/  Auth · MyExams · History · ExamRunner · Results · Account · QuestionViews · Components
 ```
 
 The DTOs in `data/ApiModels.kt` match the `/api/mobile/*` JSON contract exactly, so the same backend serves both the iOS and Android apps.

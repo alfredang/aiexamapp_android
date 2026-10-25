@@ -17,7 +17,7 @@ class ApiException(message: String) : Exception(message)
  * HTTP/parse errors into a friendly [ApiException], mirroring the iOS APIClient.
  */
 class ApiClient(
-    baseUrl: String = "https://exams.tertiaryinfotech.com/",
+    baseUrl: String = com.tertiaryinfotech.aiexams.BuildConfig.API_BASE_URL,
     private val tokenProvider: () -> String?,
 ) {
     private val json = Json {
@@ -49,10 +49,11 @@ class ApiClient(
     private inline fun <T> call(block: () -> T): T = try {
         block()
     } catch (e: HttpException) {
+        if (e.code() == 401) onUnauthorized?.invoke()
         val raw = e.response()?.errorBody()?.string()
         val message = raw?.let {
             runCatching { json.decodeFromString<ServerError>(it).error }.getOrNull()
-        } ?: "Server returned HTTP ${e.code()}."
+        } ?: if (e.code() == 401) "Your session has expired. Please sign in again." else "Server returned HTTP ${e.code()}."
         throw ApiException(message)
     } catch (e: IOException) {
         throw ApiException("Network error. Check your connection and try again.")
@@ -62,20 +63,26 @@ class ApiClient(
         throw ApiException(e.message ?: "Something went wrong.")
     }
 
+    /** Set when the server rejects the token — the app signs the user out. */
+    var onUnauthorized: (() -> Unit)? = null
+
     suspend fun login(email: String, password: String): AuthResponse =
         call { service.login(mapOf("email" to email, "password" to password)) }
 
-    suspend fun register(name: String, email: String, password: String): AuthResponse =
-        call { service.register(mapOf("name" to name, "email" to email, "password" to password)) }
+    suspend fun requestCode(email: String, purpose: String, name: String? = null): OkResponse =
+        call { service.requestCode(CodeRequest(email, purpose, name)) }
 
-    suspend fun catalog(query: String = "", vendor: String? = null): CatalogResponse =
-        call { service.catalog(query.ifEmpty { null }, vendor) }
+    suspend fun verifyCode(email: String, code: String, purpose: String): AuthResponse =
+        call { service.verifyCode(CodeVerifyRequest(email, code, purpose)) }
 
     suspend fun library(): LibraryResponse =
         call { service.library(bearer()) }
 
-    suspend fun startAttempt(examId: String, mode: ExamMode, teaser: Boolean = false): StartAttemptResponse =
-        call { service.startAttempt(bearer(), StartAttemptRequest(examId, mode.apiValue, teaser)) }
+    suspend fun history(): HistoryResponse =
+        call { service.history(bearer()) }
+
+    suspend fun startAttempt(examId: String, mode: ExamMode): StartAttemptResponse =
+        call { service.startAttempt(bearer(), StartAttemptRequest(examId, mode.apiValue)) }
 
     suspend fun attempt(id: String): AttemptResponse =
         call { service.attempt(bearer(), id) }
@@ -83,7 +90,10 @@ class ApiClient(
     suspend fun answer(attemptId: String, questionId: String, answer: List<String>, flagged: Boolean?): AnswerResponse =
         call { service.answer(bearer(), AnswerRequest(attemptId, questionId, answer, flagged)) }
 
-    suspend fun submit(attemptId: String): AttemptScore =
+    suspend fun mark(attemptId: String, questionId: String, flagged: Boolean): SavedFlag =
+        call { service.mark(bearer(), MarkRequest(attemptId, questionId, flagged)) }
+
+    suspend fun submit(attemptId: String): SubmitResponse =
         call { service.submit(bearer(), SubmitRequest(attemptId)) }
 
     suspend fun deleteAccount(): DeleteAccountResponse =

@@ -15,15 +15,18 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "com.tertiaryinfotech.aiexams"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.tertiaryinfotech.aiexams"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "1.1"
         vectorDrawables { useSupportLibrary = true }
+        // Production API. A debug build can point elsewhere with
+        // ./gradlew assembleDebug -PapiBase=http://10.0.2.2:3040/ (local dev server).
+        buildConfigField("String", "API_BASE_URL", "\"https://exams.tertiaryinfotech.com/\"")
     }
 
     signingConfigs {
@@ -38,6 +41,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            (project.findProperty("apiBase") as String?)?.let {
+                buildConfigField("String", "API_BASE_URL", "\"$it\"")
+            }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

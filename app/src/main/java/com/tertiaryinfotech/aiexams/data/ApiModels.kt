@@ -1,10 +1,10 @@
 package com.tertiaryinfotech.aiexams.data
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /**
- * Data transfer objects mirroring the Tertiary AI Exams mobile API
+ * Data transfer objects for the Tertiary Exams mobile API
  * (https://exams.tertiaryinfotech.com under /api/mobile). Field names match the
  * JSON contract exactly so the same backend serves both the iOS and Android apps.
  */
@@ -26,53 +26,26 @@ data class AuthResponse(
 @Serializable
 data class ServerError(val error: String)
 
+// ---- Email-code sign-in ----------------------------------------------------
+
 @Serializable
-data class Vendor(
-    val id: String,
-    val slug: String,
-    val name: String,
-    val description: String? = null,
+data class CodeRequest(
+    val email: String,
+    val purpose: String,          // LOGIN | REGISTER
+    val name: String? = null,
 )
 
 @Serializable
-data class CatalogResponse(
-    val vendors: List<Vendor> = emptyList(),
-    val bundles: List<CatalogBundle> = emptyList(),
-)
-
-@Serializable
-data class CatalogVendor(
-    val slug: String,
-    val name: String,
-)
-
-@Serializable
-data class CatalogBundle(
-    val id: String,
-    val slug: String,
-    val title: String,
-    val description: String,
-    val vendor: CatalogVendor? = null,
+data class CodeVerifyRequest(
+    val email: String,
     val code: String,
-    val level: String,
-    val totalQuestions: Int,
-    val practiceExamCount: Int,
-    val exams: List<CatalogExam> = emptyList(),
+    val purpose: String,
 )
 
 @Serializable
-data class CatalogExam(
-    val id: String,
-    val slug: String,
-    val code: String,
-    val title: String,
-    val level: String,
-    val durationMinutes: Int,
-    val passingScore: Int,
-    val questionCount: Int,
-    val publishedQuestionCount: Int,
-    val position: Int,
-)
+data class OkResponse(val ok: Boolean = true, val message: String? = null)
+
+// ---- Library (owned practice exams) ----------------------------------------
 
 @Serializable
 data class LibraryResponse(
@@ -83,29 +56,21 @@ data class LibraryResponse(
 @Serializable
 data class LibraryBundle(
     val bundleId: String,
-    val bundleSlug: String,
     val bundleTitle: String,
-    val bundleDescription: String,
     val vendorName: String,
-    val vendorSlug: String,
     val code: String,
-    val level: String,
     val items: List<LibraryExam> = emptyList(),
-    val hasVoucher: Boolean = false,
-    val grantedAt: String,
 )
 
 @Serializable
 data class LibraryExam(
     val entitlementId: String,
     val examId: String,
-    val examSlug: String,
     val examTitle: String,
     val examCode: String,
     val questionCount: Int,
     val durationMinutes: Int,
     val vendorName: String,
-    val vendorSlug: String,
     val tier: String,
     val grantedAt: String,
 )
@@ -119,11 +84,57 @@ enum class ExamMode(val apiValue: String, val title: String) {
     }
 }
 
+// ---- Exam history ----------------------------------------------------------
+
+@Serializable
+data class HistoryResponse(
+    val attempts: List<HistoryAttempt> = emptyList(),
+    val exams: List<ExamSummary> = emptyList(),
+)
+
+@Serializable
+data class HistoryAttempt(
+    val id: String,
+    val examId: String,              // pool exam — matches LibraryExam.examId
+    val examCode: String,
+    val examTitle: String,
+    val mode: String,
+    val isTeaser: Boolean = false,
+    val startedAt: String,
+    val inProgress: Boolean,
+    val expiresAt: String? = null,
+    val score: Int? = null,
+    val correct: Int = 0,
+    val total: Int = 0,
+    val passed: Boolean? = null,
+    val timeUsedSec: Int? = null,
+) {
+    val examMode: ExamMode get() = ExamMode.from(mode)
+}
+
+@Serializable
+data class ExamSummary(
+    val examId: String,
+    val code: String,
+    val title: String,
+    val vendorName: String,
+    val passingScore: Int,
+    val attemptCount: Int = 0,
+    val best: Int? = null,
+    val average: Int? = null,
+    val latest: Int? = null,
+    val domains: List<DomainStat> = emptyList(),
+)
+
+@Serializable
+data class DomainStat(val name: String, val correct: Int, val total: Int)
+
+// ---- Attempts --------------------------------------------------------------
+
 @Serializable
 data class StartAttemptRequest(
     val examId: String,
     val mode: String,
-    val teaser: Boolean? = null,
 )
 
 @Serializable
@@ -146,6 +157,7 @@ data class Attempt(
     val submittedAt: String? = null,
     val expiresAt: String? = null,
     val durationSec: Int = 0,
+    val remainingSec: Int? = null,
     val score: Double? = null,
     val passed: Boolean? = null,
     val responses: Map<String, SavedResponse> = emptyMap(),
@@ -162,15 +174,9 @@ data class AttemptExam(
     val passingScore: Int,
 )
 
-enum class QuestionType(val apiValue: String) {
-    SINGLE("SINGLE"),
-    MULTI("MULTI"),
-    TRUE_FALSE("TRUE_FALSE"),
-    ORDERING("ORDERING"),
-    HOTSPOT("HOTSPOT");
-
+enum class QuestionType { SINGLE, MULTI, TRUE_FALSE, ORDERING, HOTSPOT;
     companion object {
-        fun from(value: String): QuestionType = entries.firstOrNull { it.apiValue == value } ?: SINGLE
+        fun from(value: String): QuestionType = entries.firstOrNull { it.name == value } ?: SINGLE
     }
 }
 
@@ -181,8 +187,11 @@ data class Question(
     val type: String,
     val domain: String = "",
     val options: List<QuestionOption> = emptyList(),
-    val correct: List<String>? = null,
+    val selectCount: Int? = null,               // MULTI: how many to pick
+    val steps: List<QuestionOption>? = null,    // ORDERING: Step 1…N order
+    val correct: List<String>? = null,          // only after submit
     val explanation: String? = null,
+    val references: JsonElement? = null,
 ) {
     val questionType: QuestionType get() = QuestionType.from(type)
 }
@@ -214,10 +223,27 @@ data class AnswerResponse(
     val isCorrect: Boolean? = null,
     val correct: List<String>? = null,
     val explanation: String? = null,
+    val references: JsonElement? = null,
+)
+
+@Serializable
+data class MarkRequest(
+    val attemptId: String,
+    val questionId: String,
+    val flagged: Boolean,
 )
 
 @Serializable
 data class SubmitRequest(val attemptId: String)
+
+@Serializable
+data class SubmitResponse(
+    val ok: Boolean = true,
+    val score: Double? = null,
+    val passed: Boolean? = null,
+    val correctCount: Int? = null,
+    val total: Int? = null,
+)
 
 @Serializable
 data class AttemptScore(
@@ -232,6 +258,9 @@ data class DomainScore(
     val correct: Int,
     val total: Int,
 )
+
+@Serializable
+data class SavedFlag(val saved: Boolean = true)
 
 @Serializable
 data class DeleteAccountResponse(val ok: Boolean)
