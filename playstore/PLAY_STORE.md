@@ -40,8 +40,8 @@ adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png
 ```
 
 Capture at 1080×2160 (`adb shell wm size 1080x2160`) — 1080×2400 breaks Play's 2:1 limit.
-1.1 set: My Exams, Practice mode answer, sequencing question, Exam mode (timer), Review Screen,
-score report, History, sign-in. There is no catalog any more — don't capture purchase screens.
+1.1 set: My Exams, Practice mode answer, multiple-select question, Exam mode (timer), Review Screen,
+score report, History, sign-in — captured from the App Review demo account (AIF-C01) on production. There is no catalog any more — don't capture purchase screens.
 
 ## Store listing copy
 
