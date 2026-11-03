@@ -60,6 +60,8 @@ class RunnerViewModel(private val api: ApiClient, val attemptId: String) : ViewM
         private set
 
     private val dirty = mutableSetOf<String>()
+    /** Practice answers already on the server when the attempt was opened (re-shown on resume). */
+    private val resumed = mutableSetOf<String>()
     private val saveLock = Mutex()
     private var saveJob: Job? = null
 
@@ -77,6 +79,7 @@ class RunnerViewModel(private val api: ApiClient, val attemptId: String) : ViewM
                 if (p.questions.isEmpty()) { loadError = "This attempt has no questions."; return@launch }
                 p.attempt.responses.forEach { (qid, r) ->
                     answers[qid] = r.answer
+                    if (r.answer.isNotEmpty()) resumed += qid
                     if (r.flagged == true) flags[qid] = true
                 }
                 payload = p
@@ -138,17 +141,24 @@ class RunnerViewModel(private val api: ApiClient, val attemptId: String) : ViewM
     fun setAnswer(q: Question, answer: List<String>) {
         if (reveals.containsKey(q.id) || submittedId != null) return
         answers[q.id] = answer
-        if (mode == ExamMode.PRACTICE && isComplete(q, answer)) {
-            reveal(q, answer)
-        } else {
-            dirty += q.id
-            scheduleSave()
-        }
+        resumed -= q.id
+        dirty += q.id
+        // Exam mode saves every change straight away; Practice saves on Check (or when moving on).
+        if (mode == ExamMode.EXAM) scheduleSave()
+    }
+
+    /** Practice mode: an answer can be checked once it is complete (both picks / every step). */
+    fun canCheck(q: Question): Boolean =
+        mode == ExamMode.PRACTICE && !reveals.containsKey(q.id) && checking == null && isComplete(q, answers[q.id].orEmpty())
+
+    /** Practice mode "Check answer": save it and show whether it was right. */
+    fun check(q: Question) {
+        if (canCheck(q)) reveal(q, answers[q.id].orEmpty())
     }
 
     /** Practice mode after a resume: re-show the answer for a question answered earlier. */
     fun ensureReveal(q: Question) {
-        if (mode != ExamMode.PRACTICE || reveals.containsKey(q.id) || checking == q.id || !isAnswered(q)) return
+        if (mode != ExamMode.PRACTICE || reveals.containsKey(q.id) || checking == q.id || q.id !in resumed) return
         reveal(q, answers[q.id].orEmpty())
     }
 

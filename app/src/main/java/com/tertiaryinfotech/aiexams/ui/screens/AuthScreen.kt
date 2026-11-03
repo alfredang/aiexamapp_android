@@ -1,11 +1,18 @@
 package com.tertiaryinfotech.aiexams.ui.screens
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -19,13 +26,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -39,6 +49,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -48,20 +65,28 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tertiaryinfotech.aiexams.R
 import com.tertiaryinfotech.aiexams.data.ApiException
 import com.tertiaryinfotech.aiexams.ui.SessionViewModel
+import com.tertiaryinfotech.aiexams.ui.theme.Accent
+import com.tertiaryinfotech.aiexams.ui.theme.AppBackground
+import com.tertiaryinfotech.aiexams.ui.theme.ExamColors
+import com.tertiaryinfotech.aiexams.ui.theme.HeadlineGradient
+import com.tertiaryinfotech.aiexams.ui.theme.Ink
+import com.tertiaryinfotech.aiexams.ui.theme.Line
+import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
 import kotlinx.coroutines.launch
 
 private enum class AuthStep { EMAIL, CODE, PASSWORD }
 
 /**
- * Sign in with a one-time email code (no password to remember). "Create
- * account" asks for a full name too. Password sign-in stays available for
- * accounts that have one.
+ * Sign in with a 6-digit email code (default), with a password, or create an
+ * account with full name + email — same flow and layout as the iOS app.
  */
 @Composable
 fun AuthScreen(session: SessionViewModel) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var step by rememberSaveable { mutableStateOf(AuthStep.EMAIL) }
     var registering by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("") }
@@ -74,206 +99,307 @@ fun AuthScreen(session: SessionViewModel) {
     var info by rememberSaveable { mutableStateOf<String?>(null) }
 
     val purpose = if (registering) "REGISTER" else "LOGIN"
-    val emailOk = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(email.trim())
+    val trimmedEmail = email.trim().lowercase()
+    val emailOk = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(trimmedEmail)
+    val nameOk = isFullName(name)
 
     fun run(block: suspend () -> Unit) {
         if (busy) return
         busy = true
-        error = null
+        session.googleError = null
         scope.launch {
-            try { block() } catch (e: ApiException) { error = e.message } finally { busy = false }
+            try { block(); error = null } catch (e: ApiException) { error = e.message } finally { busy = false }
         }
     }
 
+    fun reset() {
+        session.googleError = null
+        step = AuthStep.EMAIL
+        code = ""
+        password = ""
+        error = null
+        info = null
+    }
+
     fun sendCode() {
-        if (registering && !isFullName(name)) {
-            error = "Enter your first and last name (letters only)."
-            return
-        }
+        if (!emailOk || (registering && !nameOk)) return
         run {
             try {
-                session.api.requestCode(email.trim(), purpose, if (registering) name.trim() else null)
+                session.api.requestCode(trimmedEmail, purpose, if (registering) normalizeName(name) else null)
+                info = if (registering) "We sent a 6-digit code to $trimmedEmail. Enter it to finish creating your account."
+                else "If $trimmedEmail has an account, we sent it a 6-digit code."
                 code = ""
-                info = if (registering) "We sent a 6-digit code to ${email.trim()}."
-                else "If ${email.trim()} has an account, we sent it a 6-digit code."
                 step = AuthStep.CODE
             } catch (e: ApiException) {
-                if (registering && e.message?.contains("already has an account") == true) {
-                    registering = false
-                }
+                if (registering && e.message?.contains("already has an account") == true) registering = false
                 throw e
             }
         }
     }
 
+    fun verify() {
+        if (code.length != 6) return
+        run {
+            try { session.signIn(session.api.verifyCode(trimmedEmail, code, purpose)) }
+            catch (e: ApiException) { code = ""; throw e }
+        }
+    }
+
+    fun passwordLogin() {
+        if (!emailOk || password.isEmpty()) return
+        run { session.signIn(session.api.login(trimmedEmail, password)) }
+    }
+
     Box(
         Modifier
             .fillMaxSize()
-            .safeDrawingPadding()
-            .imePadding(),
-        contentAlignment = Alignment.TopCenter,
+            .background(AppBackground),
     ) {
+        // Soft blue hero wash, as on the website.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(420.dp)
+                .background(Brush.verticalGradient(listOf(Accent.copy(alpha = 0.7f), AppBackground)))
+        )
         Column(
             modifier = Modifier
-                .widthIn(max = 480.dp)
-                .fillMaxWidth()
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                Icons.Outlined.School,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(56.dp),
-            )
-            Text("AI Exams", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text(
-                "Take your practice exams on the go — timed Exam mode or Practice mode with explanations.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(
+                Modifier.widthIn(max = 520.dp).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                Header()
 
-            when (step) {
-                AuthStep.EMAIL -> {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf(false to "Sign in", true to "Create account").forEachIndexed { i, (reg, label) ->
                         SegmentedButton(
-                            selected = !registering,
-                            onClick = { registering = false; error = null },
-                            shape = SegmentedButtonDefaults.itemShape(0, 2),
-                        ) { Text("Sign in") }
-                        SegmentedButton(
-                            selected = registering,
-                            onClick = { registering = true; error = null },
-                            shape = SegmentedButtonDefaults.itemShape(1, 2),
-                        ) { Text("Create account") }
-                    }
-                    if (registering) {
-                        OutlinedTextField(
-                            value = name,
-                            onValueChange = { name = it },
-                            label = { Text("Full name") },
-                            placeholder = { Text("e.g. Tan Wei Ming") },
-                            supportingText = { Text("As on your ID — it appears on your score reports.") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { if (emailOk) sendCode() }),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    ErrorText(error)
-                    PrimaryButton(if (registering) "Create account" else "Email me a sign-in code", busy, enabled = emailOk) { sendCode() }
-                    if (!registering) {
-                        TextButton(
-                            onClick = { step = AuthStep.PASSWORD; error = null },
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                        ) { Text("Sign in with a password instead") }
-                    }
-                    Text(
-                        "Your practice exams and progress are shared with your Tertiary Exams account on the web.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-
-                AuthStep.CODE -> {
-                    Text("Check your email", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
-                    info?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    OutlinedTextField(
-                        value = code,
-                        onValueChange = { v ->
-                            code = v.filter(Char::isDigit).take(6)
-                            if (code.length == 6) run { session.signIn(session.api.verifyCode(email.trim(), code, purpose)) }
-                        },
-                        label = { Text("6-digit code") },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.headlineSmall.copy(letterSpacing = 8.sp, textAlign = TextAlign.Center),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = {
-                            if (code.length == 6) run { session.signIn(session.api.verifyCode(email.trim(), code, purpose)) }
-                        }),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    ErrorText(error)
-                    PrimaryButton("Verify and sign in", busy, enabled = code.length == 6) {
-                        run { session.signIn(session.api.verifyCode(email.trim(), code, purpose)) }
-                    }
-                    TextButton(onClick = { sendCode() }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                        Text("Send a new code")
-                    }
-                    TextButton(onClick = { step = AuthStep.EMAIL; error = null }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                        Text("Use a different email")
+                            selected = registering == reg,
+                            onClick = { if (registering != reg) { registering = reg; reset() } },
+                            enabled = step != AuthStep.CODE && !busy,
+                            shape = SegmentedButtonDefaults.itemShape(i, 2),
+                            colors = SegmentedButtonDefaults.colors(activeContainerColor = Color.White, activeContentColor = Ink, inactiveContainerColor = Accent.copy(alpha = 0.5f)),
+                            icon = {},
+                        ) { Text(label, fontWeight = if (registering == reg) FontWeight.SemiBold else FontWeight.Normal) }
                     }
                 }
 
-                AuthStep.PASSWORD -> {
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    )
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Password") },
-                        singleLine = true,
-                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            IconButton(onClick = { showPassword = !showPassword }) {
-                                Icon(
-                                    if (showPassword) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                                    contentDescription = if (showPassword) "Hide password" else "Show password",
-                                )
+                AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(20.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        when {
+                            step == AuthStep.CODE -> {
+                                Text(info ?: "We sent a 6-digit code to $trimmedEmail.", style = MaterialTheme.typography.bodyMedium, color = MutedInk)
+                                Labeled("6-digit code") {
+                                    AuthField(
+                                        value = code,
+                                        onValueChange = { v ->
+                                            code = v.filter(Char::isDigit).take(6)
+                                            if (code.length == 6 && !busy) verify()
+                                        },
+                                        placeholder = "123456",
+                                        textStyle = MaterialTheme.typography.headlineSmall.copy(letterSpacing = 6.sp, textAlign = TextAlign.Center),
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+                                        keyboardActions = KeyboardActions(onDone = { verify() }),
+                                    )
+                                }
+                                PrimaryButton(if (registering) "Create account" else "Sign in", busy, enabled = code.length == 6) { verify() }
+                                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(onClick = { reset() }) { Text("Use a different email") }
+                                    Spacer(Modifier.weight(1f))
+                                    TextButton(onClick = { sendCode() }, enabled = !busy) { Text("Resend code") }
+                                }
                             }
-                        },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = {
-                            if (emailOk && password.isNotEmpty()) run { session.signIn(session.api.login(email.trim(), password)) }
-                        }),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    ErrorText(error)
-                    PrimaryButton("Sign in", busy, enabled = emailOk && password.isNotEmpty()) {
-                        run { session.signIn(session.api.login(email.trim(), password)) }
-                    }
-                    TextButton(onClick = { step = AuthStep.EMAIL; error = null }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                        Text("Use an email code instead")
+
+                            !registering && step == AuthStep.PASSWORD -> {
+                                EmailField(email, { email = it }, ImeAction.Next, onGo = {})
+                                Labeled("Password") {
+                                    AuthField(
+                                        value = password,
+                                        onValueChange = { password = it },
+                                        placeholder = "Password",
+                                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                                        trailingIcon = {
+                                            IconButton(onClick = { showPassword = !showPassword }) {
+                                                Icon(
+                                                    if (showPassword) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                                    contentDescription = if (showPassword) "Hide password" else "Show password",
+                                                    tint = MutedInk,
+                                                )
+                                            }
+                                        },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+                                        keyboardActions = KeyboardActions(onGo = { passwordLogin() }),
+                                    )
+                                }
+                                PrimaryButton("Sign in", busy, enabled = emailOk && password.isNotEmpty()) { passwordLogin() }
+                                TextButton(onClick = { step = AuthStep.EMAIL; error = null }, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
+                                    Text("Email me a code instead")
+                                }
+                            }
+
+                            else -> {
+                                if (registering) {
+                                    Labeled("Full name") {
+                                        AuthField(
+                                            value = name,
+                                            onValueChange = { name = it },
+                                            placeholder = "e.g. Tan Wei Ming",
+                                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+                                        )
+                                    }
+                                }
+                                EmailField(email, { email = it }, ImeAction.Go, onGo = { sendCode() })
+                                PrimaryButton(
+                                    if (registering) "Email me a code" else "Email me a sign-in code",
+                                    busy,
+                                    enabled = emailOk && (!registering || nameOk),
+                                ) { sendCode() }
+                                if (registering && name.isNotEmpty() && !nameOk) {
+                                    Text("Enter your first and last name as on your ID.", style = MaterialTheme.typography.bodySmall, color = MutedInk)
+                                }
+                                if (!registering) {
+                                    TextButton(onClick = { step = AuthStep.PASSWORD; error = null; session.googleError = null }, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
+                                        Text("Sign in with a password instead")
+                                    }
+                                }
+                            }
+                        }
+
+                        if (step == AuthStep.EMAIL) {
+                            OrDivider()
+                            GoogleButton(
+                                label = if (registering) "Sign up with Google" else "Sign in with Google",
+                                busy = session.googleBusy,
+                                enabled = !busy && !session.googleBusy,
+                            ) { error = null; session.startGoogleSignIn(context) }
+                        }
+
+                        (error ?: session.googleError)?.let {
+                            Row(verticalAlignment = Alignment.Top) {
+                                Icon(Icons.Filled.Warning, contentDescription = null, tint = ExamColors.fail, modifier = Modifier.size(18.dp))
+                                Text(it, style = MaterialTheme.typography.bodyMedium, color = ExamColors.fail, modifier = Modifier.padding(start = 6.dp))
+                            }
+                        }
                     }
                 }
+
+                Text(
+                    "Use the same account as the Tertiary Exams website. Your practice exams appear here automatically.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MutedInk,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ErrorText(error: String?) {
-    if (error != null) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+private fun Header() {
+    Column(Modifier.padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.logo_mark), contentDescription = null, modifier = Modifier.size(40.dp))
+            Text("Tertiary Exams", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink,
+                modifier = Modifier.padding(start = 10.dp))
+        }
+        Column(Modifier.padding(top = 8.dp).semantics { heading() }, horizontalAlignment = Alignment.CenterHorizontally) {
+            val headline = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text("Certificate", style = headline, color = Ink)
+            Text("Practice Exams.", style = headline.copy(brush = HeadlineGradient))
+        }
+        Text(
+            "Take your practice exams anywhere, in Exam mode or Practice mode.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MutedInk,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 @Composable
-fun PrimaryButton(label: String, busy: Boolean = false, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        enabled = enabled && !busy,
-        shape = RoundedCornerShape(12.dp),
-        modifier = modifier.fillMaxWidth().height(52.dp),
-    ) {
-        if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-        else Text(label, style = MaterialTheme.typography.titleMedium)
+private fun OrDivider() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        HorizontalDivider(Modifier.weight(1f), color = Line)
+        Text("or", style = MaterialTheme.typography.bodySmall, color = MutedInk, modifier = Modifier.padding(horizontal = 10.dp))
+        HorizontalDivider(Modifier.weight(1f), color = Line)
     }
+}
+
+@Composable
+private fun GoogleButton(label: String, busy: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, Line),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Ink),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+    ) {
+        if (busy) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Image(painterResource(R.drawable.ic_google_logo), contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+        Text(label, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+@Composable
+private fun EmailField(value: String, onChange: (String) -> Unit, imeAction: ImeAction, onGo: () -> Unit) {
+    Labeled("Email") {
+        AuthField(
+            value = value,
+            onValueChange = onChange,
+            placeholder = "you@example.com",
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = imeAction),
+            keyboardActions = KeyboardActions(onGo = { onGo() }),
+        )
+    }
+}
+
+@Composable
+private fun Labeled(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = Ink)
+        content()
+    }
+}
+
+@Composable
+private fun AuthField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = { Text(placeholder, style = textStyle, color = MutedInk.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth()) },
+        singleLine = true,
+        textStyle = textStyle,
+        visualTransformation = visualTransformation,
+        trailingIcon = trailingIcon,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        shape = RoundedCornerShape(8.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
+            unfocusedBorderColor = Line,
+        ),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+    )
 }
 
 private val PLACEHOLDER_WORDS = setOf(
@@ -281,9 +407,11 @@ private val PLACEHOLDER_WORDS = setOf(
     "na", "n/a", "none", "null", "unknown", "abc", "xyz", "asdf", "first", "last",
 )
 
+private fun normalizeName(raw: String) = raw.trim().replace(Regex("\\s+"), " ")
+
 /** Mirrors the website's isFullName(): 2+ words, letters only, not a placeholder. */
 fun isFullName(raw: String): Boolean {
-    val n = raw.trim().replace(Regex("\\s+"), " ")
+    val n = normalizeName(raw)
     if (n.length !in 3..120) return false
     if (!Regex("^[\\p{L}\\p{M}][\\p{L}\\p{M}'’.\\- ]*$").matches(n)) return false
     val words = n.split(" ").filter { w -> w.any { it.isLetter() } }

@@ -1,36 +1,28 @@
 package com.tertiaryinfotech.aiexams.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +31,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -49,20 +40,22 @@ import com.tertiaryinfotech.aiexams.data.ApiException
 import com.tertiaryinfotech.aiexams.data.ExamMode
 import com.tertiaryinfotech.aiexams.ui.OwnedExam
 import com.tertiaryinfotech.aiexams.ui.SessionViewModel
+import com.tertiaryinfotech.aiexams.ui.theme.AppBackground
 import com.tertiaryinfotech.aiexams.ui.theme.ExamColors
+import com.tertiaryinfotech.aiexams.ui.theme.Ink
+import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
 import kotlinx.coroutines.launch
 
 /**
- * The practice exams this account owns, each with one-tap Exam mode (timed,
- * the default) and Practice mode. An unfinished attempt resumes instead of
- * starting over.
+ * My Exams: every practice exam the account owns, with best/latest score and
+ * one tap into Exam mode (timed, primary) or Practice mode. An unfinished
+ * attempt resumes instead of starting over — same as the iOS app.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyExamsScreen(session: SessionViewModel, openAttempt: (String) -> Unit) {
     val state = session.exams
     val scope = rememberCoroutineScope()
-    var confirmExam by remember { mutableStateOf<OwnedExam?>(null) }
     var starting by remember { mutableStateOf<String?>(null) } // "$examId:$mode"
     var startError by remember { mutableStateOf<String?>(null) }
 
@@ -85,7 +78,7 @@ fun MyExamsScreen(session: SessionViewModel, openAttempt: (String) -> Unit) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("My Exams", fontWeight = FontWeight.Bold) }) },
+        topBar = { LargeTitleBar("My Exams") },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         val exams = state.ownedExams
@@ -95,61 +88,42 @@ fun MyExamsScreen(session: SessionViewModel, openAttempt: (String) -> Unit) {
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             when {
-                state.library == null && state.error == null -> LoadingState()
+                state.library == null && state.error == null -> LoadingState("Loading your exams…")
                 state.library == null -> MessageState(
-                    "Couldn't load your exams", state.error ?: "Try again.",
+                    "Couldn't load your exams", state.error ?: "Please try again.",
+                    icon = Icons.Filled.WifiOff,
                     actionLabel = "Try again", onAction = { scope.launch { state.refresh() } },
                 )
                 exams.isEmpty() -> MessageState(
                     title = "No practice exams yet",
-                    description = "Practice exams on your Tertiary Exams account appear here. " +
-                        "Signed in as ${session.user?.email ?: "—"}.",
+                    description = "Practice exams linked to ${session.user?.email ?: "your account"} appear here. Pull down to refresh.",
                     icon = Icons.Outlined.LibraryBooks,
-                    actionLabel = "Refresh",
-                    onAction = { scope.launch { state.refresh() } },
                 )
                 else -> LazyColumn(
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    item {
+                    val name = session.user?.name?.trim().orEmpty()
+                    if (name.isNotEmpty()) item {
                         Text(
-                            "Choose a mode. Exam mode is timed like the real test; Practice mode shows the answer and explanation after each question.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            "Welcome back, ${name.substringBefore(' ')}",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                     items(exams, key = { it.examId }) { exam ->
                         ExamCard(
                             exam = exam,
                             startingMode = starting?.takeIf { it.startsWith(exam.examId + ":") }?.substringAfter(":"),
-                            onExam = { if (exam.resumeExam != null) start(exam, ExamMode.EXAM) else confirmExam = exam },
+                            busy = starting != null,
+                            onExam = { start(exam, ExamMode.EXAM) },
                             onPractice = { start(exam, ExamMode.PRACTICE) },
                         )
                     }
                 }
             }
         }
-    }
-
-    confirmExam?.let { exam ->
-        AlertDialog(
-            onDismissRequest = { confirmExam = null },
-            icon = { Icon(Icons.Filled.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text("Start Exam mode?") },
-            text = {
-                Text(
-                    "${exam.questionCount} questions · ${exam.durationMinutes} minutes.\n\n" +
-                        "Like the real test: answers and explanations are shown at the end, and the exam submits " +
-                        "itself when time runs out. The clock keeps running if you leave the app."
-                )
-            },
-            confirmButton = {
-                Button(onClick = { confirmExam = null; start(exam, ExamMode.EXAM) }) { Text("Start exam") }
-            },
-            dismissButton = { TextButton(onClick = { confirmExam = null }) { Text("Cancel") } },
-        )
     }
 
     startError?.let {
@@ -166,97 +140,72 @@ fun MyExamsScreen(session: SessionViewModel, openAttempt: (String) -> Unit) {
 private fun ExamCard(
     exam: OwnedExam,
     startingMode: String?,
+    busy: Boolean,
     onExam: () -> Unit,
     onPractice: () -> Unit,
 ) {
     AppCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Eyebrow(exam.code)
-            Spacer(Modifier.width(8.dp))
+            CodeBadge(exam.code)
             Text(
                 exam.vendorName,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MutedInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.padding(start = 8.dp).weight(1f),
             )
         }
         Text(
             exam.title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 14.dp),
         )
         Text(
-            "${exam.questionCount} questions · ${exam.durationMinutes} min",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 2.dp),
+            "${exam.questionCount} questions · ${exam.durationMinutes} min in Exam mode",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MutedInk,
+            modifier = Modifier.padding(top = 4.dp),
         )
 
         val summary = exam.summary
-        if (summary != null && (summary.best != null || summary.latest != null)) {
-            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                StatBlock("Best", pct(summary.best), valueColor = scoreColor(summary.best, summary.passingScore))
-                StatBlock("Latest", pct(summary.latest), valueColor = scoreColor(summary.latest, summary.passingScore))
-                StatBlock("Attempts", summary.attemptCount.toString())
+        if (summary != null && summary.attemptCount > 0) {
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+                StatBlock("Best", pct(summary.best), Modifier.weight(1f), valueColor = goodColor(summary.best, summary.passingScore))
+                StatBlock("Latest", pct(summary.latest), Modifier.weight(1f), valueColor = goodColor(summary.latest, summary.passingScore))
+                StatBlock("Attempts", summary.attemptCount.toString(), Modifier.weight(1f))
             }
-        } else if (exam.lastAttempt == null) {
-            Text(
-                "Not attempted yet",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
-            )
         }
 
-        Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(
+        Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton(
+                if (exam.resumeExam != null) "Resume Exam mode" else "Start Exam mode (timed)",
+                busy = startingMode == ExamMode.EXAM.apiValue,
+                enabled = !busy,
+                icon = Icons.Filled.Timer,
                 onClick = onExam,
-                enabled = startingMode == null,
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                modifier = Modifier.weight(1f).height(52.dp),
-            ) {
-                if (startingMode == "EXAM") Spinner()
-                else {
-                    Icon(Icons.Filled.Timer, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (exam.resumeExam != null) "Resume exam" else "Exam mode", maxLines = 1)
-                }
-            }
-            OutlinedButton(
+            )
+            SecondaryButton(
+                if (exam.resumePractice != null) "Resume Practice mode" else "Start Practice mode",
+                busy = startingMode == ExamMode.PRACTICE.apiValue,
+                enabled = !busy,
+                icon = Icons.Outlined.Lightbulb,
                 onClick = onPractice,
-                enabled = startingMode == null,
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                modifier = Modifier.weight(1f).height(52.dp),
-            ) {
-                if (startingMode == "PRACTICE") Spinner()
-                else {
-                    Icon(
-                        if (exam.resumePractice != null) Icons.Filled.PlayArrow else Icons.AutoMirrored.Filled.MenuBook,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (exam.resumePractice != null) "Resume practice" else "Practice mode", maxLines = 1)
-                }
-            }
+            )
         }
     }
 }
 
-@Composable
-private fun Spinner() {
-    Box(Modifier.size(20.dp)) { CircularProgressIndicator(strokeWidth = 2.dp) }
-}
+/** iOS colours a score green only once it reaches the pass mark. */
+fun goodColor(score: Int?, passMark: Int) = if ((score ?: -1) >= passMark) ExamColors.pass else Ink
 
+/** Left-aligned bold title bar on the app background, like an iOS large title. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun scoreColor(score: Int?, passMark: Int) = when {
-    score == null -> MaterialTheme.colorScheme.onSurface
-    score >= passMark -> ExamColors.pass
-    else -> ExamColors.fail
+fun LargeTitleBar(title: String) {
+    TopAppBar(
+        title = { Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = AppBackground),
+    )
 }
-

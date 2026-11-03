@@ -21,8 +21,8 @@ android {
         applicationId = "com.tertiaryinfotech.aiexams"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1"
+        versionCode = 5
+        versionName = "1.3"
         vectorDrawables { useSupportLibrary = true }
         // Production API. A debug build can point elsewhere with
         // ./gradlew assembleDebug -PapiBase=http://10.0.2.2:3040/ (local dev server).
@@ -80,6 +80,7 @@ dependencies {
 
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 

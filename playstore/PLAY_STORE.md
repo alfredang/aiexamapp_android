@@ -16,8 +16,8 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ```
 
 - **Application ID:** `com.tertiaryinfotech.aiexams`
-- **versionCode:** 1 · **versionName:** 1.0
-- **Min SDK:** 24 (Android 7.0) · **Target SDK:** 35 (Android 15)
+- **versionCode:** 4 · **versionName:** 1.2 (production)
+- **Min SDK:** 24 (Android 7.0) · **Target SDK:** 36 (Android 16)
 - **Upload key (SHA-256):** `66:05:05:C4:56:4B:FB:0C:9B:D3:27:C6:6A:9C:E0:B0:E4:6A:AF:73:39:2B:34:8B:E8:7A:2B:34:70:24:11:71`
 
 > ⚠️ Keep `aiexamapp_androiid/aiexams-upload.jks` + `keystore.properties` safe and private (they are git-ignored). You need them for every future update.
@@ -28,7 +28,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | ----- | ---- | ---------------- |
 | App icon | `icon-512.png` | 512×512 PNG (32-bit) ✓ |
 | Feature graphic | `feature-graphic-1024x500.png` | 1024×500 PNG ✓ |
-| Phone screenshots | `screenshots/1-…8-*.png` (1.1) | 8 images, 1080×2160 (Play's 2:1 aspect limit) ✓ |
+| Phone screenshots | `screenshots/1-…7-*.png` (1.2) | 7 images, 1080×2160 (Play's 2:1 aspect limit) ✓ |
 
 ### Screenshots (must be captured from a running build)
 
@@ -40,28 +40,21 @@ adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png
 ```
 
 Capture at 1080×2160 (`adb shell wm size 1080x2160`) — 1080×2400 breaks Play's 2:1 limit.
-1.1 set: My Exams, Practice mode answer, multiple-select question, Exam mode (timer), Review Screen,
-score report, History, sign-in — captured from the App Review demo account (AIF-C01) on production. There is no catalog any more — don't capture purchase screens.
+1.2 set (iOS-matching design): My Exams, Practice mode after Check answer, Exam mode (timer, multiple-select, flagged),
+score report, History, Account, sign-in — captured on the emulator with the App Review demo account (AIF-C01) on production,
+with the status bar in demo mode (9:41). There is no catalog any more — don't capture purchase screens.
 
 ## Store listing copy
 
 **App name:** AI Exams
 
 **Short description (≤80 chars):**
-> Practice certification exams on the go — Practice & Exam modes with scoring.
+> Take your certification practice exams anywhere — timed Exam mode and Practice.
 
 **Full description:**
-> AI Exams is the official mobile practice client for Tertiary AI Exams. Sign in
-> with your existing account to practice the certification exams you already own.
->
-> • Browse the full practice-exam catalog
-> • Try free teaser exams from any bundle
-> • Open your purchased exams in Practice mode (with explanations after each
->   answer) or Exam mode (timed, scored on submission)
-> • Track your score and per-domain results
->
-> Purchases, payments, invoices, and vouchers are handled on the Tertiary Exams
-> website. This app is for mobile practice only.
+> AI Exams is the mobile practice app for Tertiary Exams (exams.tertiaryinfotech.com).
+> Sign in with your Tertiary Exams account to take the certification practice exams
+> you already own — anywhere. (Full text: `listing-description.txt`.)
 
 **Category:** Education · **Contact email:** angch@tertiaryinfotech.com
 **Website:** https://exams.tertiaryinfotech.com

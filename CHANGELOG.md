@@ -3,7 +3,48 @@
 All notable changes to the AI Exams Android app are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com).
 
-## [1.1] — 2026-10-25 · versionCode 3
+## [1.3] — 2026-11-03 · versionCode 5
+
+### Added
+- **Sign in with Google** (and **Sign up with Google** on Create account), under the email-code form — same as the iOS app. Google opens in a browser tab, and you come straight back to the app signed in to the same account as the Tertiary Exams website.
+
+### Play submission
+- Production release refused by the API ("Precondition check failed"): Play Console shows the 2026-10-30 production-access application was **rejected on 2026-10-31** — "Your app requires more testing". The closed test must keep 12+ opted-in testers for 14 more days from that review, so re-apply on or after **2026-11-14**.
+- Released to **Closed testing (alpha)** on 2026-11-03 as release "1.3" (versionCode 5), status completed; sent for review.
+
+## [1.2] — 2026-10-29 · versionCode 4
+
+Same design and features as the iOS app (AI Exams 1.3).
+
+### Changed
+- New look matching the iOS app and the Tertiary Exams website: light theme, brand blue, white cards, navy test-centre bar in the exam runner.
+- Sign-in screen: Tertiary Exams logo, "Certificate Practice Exams." headline, and the sign-in steps in one card. "Resend code" and "Use a different email" sit side by side.
+- My Exams: "Welcome back" greeting; each exam shows its code, vendor, best / latest / attempts, and full-width **Start Exam mode (timed)** and **Start Practice mode** buttons (or **Resume**). Exam mode now starts straight away, as on iOS.
+- Practice mode: pick an answer, then tap **Check answer** to see right / wrong, the explanation and the exam domain. Answers no longer reveal on tap.
+- Exam runner: timer and answered count in the navy status bar (the timer turns orange in the last 5 minutes); **Exit**, **Review** and **Finish** in the title bar; Previous / Next at the bottom. Sequencing: tap a step again to remove it.
+- Time's up: the exam submits and opens the score report on its own.
+- Score report: "By exam domain", weakest first, with every domain missing two or more marked **NEXT STUDY TARGET**; review cards show the key, your answer, the domain and the explanation.
+- History: per-exam best / average / latest, the weakest domains under "Focus on", and Resume / Unfinished badges on open attempts.
+- Account: Signed in as, privacy policy, version, sign out and delete account, plus WhatsApp feedback.
+
+### Removed
+- Dark theme (the iOS app is light-only).
+
+### Play submission
+- 1.1 (versionCode 3) was never uploaded; 1.2 is the first release after 1.0 (2).
+- App transferred to the corporate developer account (Tertiary Infotech Academy Pte Ltd, 6132721113732535566) on 2026-10-29.
+- Production release **blocked**: the API returns "Precondition check failed". The transferred app kept its "apply for production access" gate (the organization-account exemption covers only apps created on that account), and the 2026-08-05 application had been **rejected**.
+- Released to **Closed testing (alpha)** on 2026-10-29 as release "1.2" (versionCode 4), status completed, with the new store listing (description rewritten — the old one still listed the catalog and free teasers) and 7 new phone screenshots.
+- **Re-applied for production access** on 2026-10-30 (Play Console: "Applied today, 1:30 AM"). Answers given:
+  - Recruiting: internal staff at Tertiary Infotech Academy; no paid provider; rated Easy.
+  - Engagement: accounts, sign-in, catalog, both Practice and timed Exam modes, score review; no crashes or blocking defects reported.
+  - Feedback: in-app Feedback tab (WhatsApp) and direct discussion.
+  - Audience: students and working professionals preparing for IT/AI certification exams; 0–10K first-year installs.
+  - Changes / what's different: the 1.1–1.2 rebuild (email-code sign-in, real-test Exam mode, Check answer, per-domain reports, history, iOS-matching design), released to the closed test; app now on the organization account.
+  - Readiness: closed test of 12+ testers over 14+ days with no crashes; 1.2 tested end to end on Android 16 against production.
+- Next: once access is granted, release versionCode 4 to Production (the Play API call is ready: track "production", status "completed").
+
+## [1.1] — 2026-10-25 · versionCode 3 (not released)
 
 Rebuilt for one job: taking the practice exams you already own, on the move.
 

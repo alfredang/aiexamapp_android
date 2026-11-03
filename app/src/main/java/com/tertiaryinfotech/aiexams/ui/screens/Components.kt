@@ -1,16 +1,27 @@
 package com.tertiaryinfotech.aiexams.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,38 +32,121 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.tertiaryinfotech.aiexams.ui.theme.BrandPrimary
+import com.tertiaryinfotech.aiexams.ui.theme.BrandSecondary
+import com.tertiaryinfotech.aiexams.ui.theme.ExamColors
+import com.tertiaryinfotech.aiexams.ui.theme.Line
+import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
+import com.tertiaryinfotech.aiexams.ui.theme.Navy
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
+/** White card with a hairline border and soft shadow, like the website's cards (iOS `appCard`). */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
+    padding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        modifier = modifier,
+        modifier = modifier.shadow(3.dp, RoundedCornerShape(12.dp), ambientColor = Navy.copy(alpha = 0.08f), spotColor = Navy.copy(alpha = 0.08f)),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, Line),
     ) {
-        Column(Modifier.padding(16.dp), content = content)
+        Column(Modifier.padding(padding), content = content)
+    }
+}
+
+/** Full-width filled button, 50dp tall, 8dp corners (iOS PrimaryButtonStyle). */
+@Composable
+fun PrimaryButton(
+    label: String,
+    busy: Boolean = false,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    tint: Color = BrandPrimary,
+    icon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled && !busy,
+        shape = RoundedCornerShape(8.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = tint, contentColor = Color.White,
+            disabledContainerColor = tint.copy(alpha = 0.4f), disabledContentColor = Color.White,
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
+    ) {
+        ButtonContent(label, busy, icon, Color.White)
+        if (trailingIcon != null && !busy) {
+            Spacer(Modifier.width(6.dp))
+            Icon(trailingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+/** Full-width outlined button on white, 50dp tall (iOS SecondaryButtonStyle). */
+@Composable
+fun SecondaryButton(
+    label: String,
+    busy: Boolean = false,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    tint: Color = BrandPrimary,
+    icon: ImageVector? = null,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled && !busy,
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, if (enabled) Line else Line.copy(alpha = 0.5f)),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.White, contentColor = tint, disabledContentColor = tint.copy(alpha = 0.4f),
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
+    ) {
+        ButtonContent(label, busy, icon, tint)
     }
 }
 
 @Composable
-fun LoadingState() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+private fun RowScope.ButtonContent(label: String, busy: Boolean, icon: ImageVector?, color: Color) {
+    if (busy) {
+        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = color)
+        Spacer(Modifier.width(8.dp))
+    } else if (icon != null) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+    }
+    Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
 }
 
-/** Empty / error state with an optional action button. */
+@Composable
+fun LoadingState(label: String? = null) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        CircularProgressIndicator()
+        label?.let { Text(it, color = MutedInk, modifier = Modifier.padding(top = 12.dp)) }
+    }
+}
+
+/** Empty / error state with an optional action button (iOS ContentUnavailableView). */
 @Composable
 fun MessageState(
     title: String,
@@ -67,36 +161,52 @@ fun MessageState(
         verticalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
+            Icon(icon, contentDescription = null, tint = MutedInk, modifier = Modifier.size(48.dp))
         }
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 16.dp))
         Text(
             description,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MutedInk,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
         )
         if (actionLabel != null && onAction != null) {
-            OutlinedButton(onClick = onAction, modifier = Modifier.padding(top = 20.dp).height(48.dp)) { Text(actionLabel) }
+            PrimaryButton(actionLabel, modifier = Modifier.padding(top = 20.dp).widthIn(max = 220.dp), onClick = onAction)
         }
     }
 }
 
+/** Exam-code capsule, like the iOS exam card's code badge. */
+@Composable
+fun CodeBadge(code: String) {
+    Text(
+        code,
+        style = MaterialTheme.typography.labelMedium,
+        fontFamily = FontFamily.Monospace,
+        fontWeight = FontWeight.Bold,
+        color = BrandPrimary,
+        modifier = Modifier
+            .background(BrandPrimary.copy(alpha = 0.12f), CircleShape)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    )
+}
+
 /** Small mono label, like the website's `.eyebrow` (exam codes, section labels). */
 @Composable
-fun Eyebrow(text: String, color: Color = MaterialTheme.colorScheme.primary, modifier: Modifier = Modifier) {
+fun Eyebrow(text: String, color: Color = BrandPrimary, modifier: Modifier = Modifier) {
     Text(
         text.uppercase(Locale.ROOT),
         style = MaterialTheme.typography.labelMedium,
         fontFamily = FontFamily.Monospace,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         color = color,
         modifier = modifier,
     )
 }
 
-/** Rounded chip label (PASS / FAIL / IN PROGRESS / Exam domain). */
+/** Rounded chip label (Resume / Unfinished). */
 @Composable
 fun Pill(text: String, fg: Color, bg: Color, modifier: Modifier = Modifier) {
     Text(
@@ -106,15 +216,60 @@ fun Pill(text: String, fg: Color, bg: Color, modifier: Modifier = Modifier) {
         color = fg,
         modifier = modifier
             .background(bg, RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    )
+}
+
+/** PASS / FAIL badge; large on the score report, compact in lists. */
+@Composable
+fun PassBadge(passed: Boolean, compact: Boolean = false) {
+    val color = if (passed) ExamColors.pass else ExamColors.fail
+    Text(
+        if (passed) "PASS" else "FAIL",
+        style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.Black,
+        color = color,
+        modifier = Modifier
+            .semantics { contentDescription = if (passed) "Passed" else "Failed" }
+            .background(color.copy(alpha = 0.14f), RoundedCornerShape(8.dp))
+            .padding(horizontal = if (compact) 8.dp else 18.dp, vertical = if (compact) 4.dp else 8.dp),
     )
 }
 
 @Composable
 fun StatBlock(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color = MaterialTheme.colorScheme.onSurface) {
     Column(modifier) {
-        Text(label.uppercase(Locale.ROOT), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = valueColor)
+        Text(label.uppercase(Locale.ROOT), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MutedInk)
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = valueColor)
+    }
+}
+
+/** Domain name, "75% · 6/8" and a pass/fail coloured bar (iOS DomainBar). */
+@Composable
+fun DomainBar(name: String, correct: Int, total: Int, passMark: Int, modifier: Modifier = Modifier) {
+    val percent = if (total == 0) 0 else Math.round(correct * 100f / total)
+    Column(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.Top) {
+            Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text("$percent% · $correct/$total", style = MaterialTheme.typography.labelMedium, color = MutedInk,
+                modifier = Modifier.padding(start = 8.dp))
+        }
+        ProgressBar(percent / 100f, if (percent >= passMark) ExamColors.pass else ExamColors.fail, Modifier.padding(top = 4.dp))
+    }
+}
+
+/** "Exam domain  <name>" capsule (iOS DomainChip). */
+@Composable
+fun DomainChip(domain: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .background(BrandSecondary.copy(alpha = 0.10f), CircleShape)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Exam domain", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MutedInk)
+        Text(domain, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = BrandSecondary,
+            modifier = Modifier.padding(start = 6.dp))
     }
 }
 
@@ -124,13 +279,13 @@ fun ProgressBar(fraction: Float, color: Color, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .height(8.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(4.dp))
+            .background(Line.copy(alpha = 0.4f), CircleShape)
     ) {
         Box(
             Modifier
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
                 .height(8.dp)
-                .background(color, RoundedCornerShape(4.dp))
+                .background(color, CircleShape)
         )
     }
 }

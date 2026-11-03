@@ -3,7 +3,6 @@ package com.tertiaryinfotech.aiexams.ui.screens
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,30 +15,39 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.tertiaryinfotech.aiexams.data.Question
 import com.tertiaryinfotech.aiexams.data.QuestionOption
 import com.tertiaryinfotech.aiexams.data.QuestionType
+import com.tertiaryinfotech.aiexams.ui.theme.BrandPrimary
 import com.tertiaryinfotech.aiexams.ui.theme.ExamColors
+import com.tertiaryinfotech.aiexams.ui.theme.Ink
+import com.tertiaryinfotech.aiexams.ui.theme.Line
+import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -49,59 +57,54 @@ import kotlinx.serialization.json.contentOrNull
 /** How an option is drawn once the answer is known. */
 enum class Mark { NONE, CORRECT, WRONG }
 
+/**
+ * An answer option, drawn like the iOS runner: radio / checkbox icon, then a
+ * green tick for the key and a red cross for a wrong pick once revealed.
+ */
 @Composable
 fun OptionRow(
-    letter: String,
     text: String,
     selected: Boolean,
     multi: Boolean,
-    mark: Mark = Mark.NONE,
+    revealed: Boolean = false,
+    isKey: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
-    val (border, bg) = when (mark) {
-        Mark.CORRECT -> ExamColors.pass to ExamColors.passContainer
-        Mark.WRONG -> ExamColors.fail to ExamColors.failContainer
-        Mark.NONE -> if (selected) scheme.primary to scheme.primaryContainer.copy(alpha = 0.55f) else scheme.outlineVariant to scheme.surfaceContainerLowest
+    val tint = when {
+        !revealed -> BrandPrimary
+        isKey -> ExamColors.pass
+        selected -> ExamColors.fail
+        else -> MutedInk
+    }
+    val highlighted = selected || (revealed && isKey)
+    val icon: ImageVector = when {
+        revealed && isKey -> Icons.Filled.CheckCircle
+        revealed && selected -> Icons.Filled.Cancel
+        multi -> if (selected && !revealed) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank
+        else -> if (selected && !revealed) Icons.Filled.RadioButtonChecked else Icons.Filled.RadioButtonUnchecked
     }
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = bg,
-        border = BorderStroke(if (selected || mark != Mark.NONE) 2.dp else 1.dp, border),
+        color = if (highlighted) tint.copy(alpha = 0.10f) else Color.White,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (highlighted) tint else Line),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 52.dp)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, role = if (multi) Role.Checkbox else Role.RadioButton, onClick = onClick),
     ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(30.dp)
-                    .background(if (selected) border else Color.Transparent, if (multi) RoundedCornerShape(6.dp) else CircleShape)
-                    .border(1.5.dp, border, if (multi) RoundedCornerShape(6.dp) else CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                when {
-                    mark == Mark.CORRECT && !selected -> Icon(Icons.Filled.Check, null, tint = border, modifier = Modifier.size(18.dp))
-                    selected && mark == Mark.WRONG -> Icon(Icons.Filled.Close, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                    selected -> Icon(Icons.Filled.Check, null, tint = if (mark == Mark.NONE) scheme.onPrimary else Color.White, modifier = Modifier.size(18.dp))
-                    else -> Text(letter, style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
-                }
-            }
-            Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 14.dp).weight(1f))
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
+            Icon(icon, contentDescription = null, tint = if (highlighted) tint else MutedInk, modifier = Modifier.size(24.dp))
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = Ink, modifier = Modifier.padding(start = 12.dp).weight(1f))
         }
     }
 }
 
-/** Letter labels A, B, C… for options. */
-fun letterFor(index: Int): String = ('A' + index).toString()
-
-/** "Select TWO answers" style hint for multiple-select questions. */
+/** "Select TWO answers." style hint for multiple-select and sequencing questions. */
 fun selectHint(q: Question): String? = when (q.questionType) {
-    QuestionType.MULTI -> "Select ${numberWord(q.selectCount ?: 2)} answers"
-    QuestionType.ORDERING -> "Tap the steps in the correct order"
+    QuestionType.MULTI -> "Select ${numberWord(q.selectCount ?: 2)} answers."
+    QuestionType.ORDERING -> "Tap the steps in the correct order. Tap a step again to remove it."
     else -> null
 }
 
@@ -112,115 +115,86 @@ fun stepsOf(q: Question): List<QuestionOption> = q.steps ?: q.options
 
 fun stepNumber(q: Question, id: String): Int = stepsOf(q).indexOfFirst { it.id == id } + 1
 
-/** "Step 3 → Step 1 → Step 2" */
-fun sequenceText(q: Question, ids: List<String>): String = ids.joinToString(" → ") { "Step ${stepNumber(q, it)}" }
+/** "3 → 1 → 2" (step numbers). */
+fun sequenceText(q: Question, ids: List<String>): String =
+    ids.map { stepNumber(q, it) }.filter { it > 0 }.joinToString(" → ").ifEmpty { "—" }
 
 /**
- * Sequencing input: steps keep fixed Step 1…N labels; tapping a step appends
- * it to the answer sequence. Undo / Clear fix mistakes.
+ * Sequencing input (iOS OrderingInput): tap steps in order to build the
+ * sequence; tap a step again to remove it. Clear starts over.
  */
 @Composable
-fun OrderingInput(q: Question, answer: List<String>, enabled: Boolean, correct: List<String>? = null, onChange: (List<String>) -> Unit) {
+fun OrderingInput(q: Question, answer: List<String>, locked: Boolean, onChange: (List<String>) -> Unit) {
     val steps = stepsOf(q)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         steps.forEachIndexed { i, step ->
             val pos = answer.indexOf(step.id)
-            val mark = when {
-                correct == null || pos < 0 -> Mark.NONE
-                correct.getOrNull(pos) == step.id -> Mark.CORRECT
-                else -> Mark.WRONG
-            }
+            val on = pos >= 0
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = when (mark) {
-                    Mark.CORRECT -> ExamColors.passContainer
-                    Mark.WRONG -> ExamColors.failContainer
-                    Mark.NONE -> if (pos >= 0) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surfaceContainerLowest
-                },
-                border = BorderStroke(1.dp, if (pos >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                color = if (on) BrandPrimary.copy(alpha = 0.08f) else Color.White,
+                border = BorderStroke(1.dp, if (on) BrandPrimary else Line),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .clickable(enabled = enabled && pos < 0) { onChange(answer + step.id) },
+                    .heightIn(min = 52.dp)
+                    .clickable(enabled = !locked) { onChange(if (on) answer - step.id else answer + step.id) },
             ) {
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Step ${i + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-                        Text(step.text, style = MaterialTheme.typography.bodyLarge)
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
+                    Box(Modifier.size(30.dp).background(if (on) BrandPrimary else Line, CircleShape), contentAlignment = Alignment.Center) {
+                        if (on) Text("${pos + 1}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = Color.White)
                     }
-                    if (pos >= 0) {
-                        Box(
-                            Modifier.size(32.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) { Text("${pos + 1}", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
+                    Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                        Text("Step ${i + 1}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MutedInk)
+                        Text(step.text, style = MaterialTheme.typography.bodyLarge, color = Ink)
                     }
                 }
             }
         }
-        Text(
-            if (answer.isEmpty()) "Your order: tap the first step" else "Your order: ${sequenceText(q, answer)}",
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-        )
-        if (enabled && answer.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { onChange(answer.dropLast(1)) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("  Undo")
-                }
-                OutlinedButton(onClick = { onChange(emptyList()) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Clear") }
+        if (answer.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Your order: ${sequenceText(q, answer)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f))
+                if (!locked) TextButton(onClick = { onChange(emptyList()) }, modifier = Modifier.heightIn(min = 44.dp)) { Text("Clear") }
             }
         }
     }
 }
 
-/** The answer box: exam domain chip, correct answer, explanation and references. */
+/** Practice mode's answer box after Check (iOS revealBox). */
 @Composable
-fun ExplanationCard(q: Question, correct: List<String>, isCorrect: Boolean?, explanation: String?, references: JsonElement?) {
-    val context = LocalContext.current
+fun RevealBox(q: Question, isCorrect: Boolean, correct: List<String>?, explanation: String?, references: JsonElement?) {
     AppCard(Modifier.fillMaxWidth()) {
-        if (isCorrect != null) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (isCorrect) Icons.Filled.Check else Icons.Filled.Close, null, tint = if (isCorrect) ExamColors.pass else ExamColors.fail)
-                Text(
-                    if (isCorrect) "Correct" else "Incorrect",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isCorrect) ExamColors.pass else ExamColors.fail,
-                    modifier = Modifier.padding(start = 6.dp),
-                )
+                Icon(if (isCorrect) Icons.Filled.CheckCircle else Icons.Filled.Cancel, null, tint = if (isCorrect) ExamColors.pass else ExamColors.fail)
+                Text(if (isCorrect) "Correct" else "Not quite", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    color = if (isCorrect) ExamColors.pass else ExamColors.fail, modifier = Modifier.padding(start = 6.dp))
             }
-        }
-        if (q.domain.isNotBlank()) {
-            Pill("Exam domain: ${q.domain}", MaterialTheme.colorScheme.onPrimaryContainer, MaterialTheme.colorScheme.primaryContainer,
-                Modifier.padding(top = 10.dp))
-        }
-        val answerText = if (q.questionType == QuestionType.ORDERING) sequenceText(q, correct)
-        else correct.mapNotNull { id -> q.options.indexOfFirst { it.id == id }.takeIf { it >= 0 } }.sorted().joinToString(", ") { letterFor(it) }
-        if (answerText.isNotEmpty()) {
-            Text("Suggested answer: $answerText", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 10.dp))
-        }
-        if (!explanation.isNullOrBlank()) {
-            Text("Why", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
-            Text(explanation, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
-        }
-        val refs = parseReferences(references)
-        if (refs.isNotEmpty()) {
-            Text("References", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
-            refs.forEach { (label, url) ->
-                Text(
-                    label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    textDecoration = TextDecoration.Underline,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 40.dp)
-                        .clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) } }
-                        .padding(vertical = 8.dp),
-                )
+            if (q.questionType == QuestionType.ORDERING && correct != null) {
+                Text("Correct order: ${sequenceText(q, correct)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             }
+            if (q.domain.isNotBlank()) DomainChip(q.domain)
+            if (!explanation.isNullOrBlank()) Text(explanation, style = MaterialTheme.typography.bodyMedium)
+            References(references)
+        }
+    }
+}
+
+/** Tappable reference links ("link" icon + label), as on the iOS score report. */
+@Composable
+fun References(references: JsonElement?) {
+    val context = LocalContext.current
+    parseReferences(references).forEach { (label, url) ->
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 36.dp)
+                .clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) } },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Link, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(16.dp))
+            Text(label, style = MaterialTheme.typography.bodySmall, color = BrandPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 6.dp))
         }
     }
 }

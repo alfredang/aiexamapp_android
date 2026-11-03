@@ -75,6 +75,9 @@ class ApiClient(
     suspend fun verifyCode(email: String, code: String, purpose: String): AuthResponse =
         call { service.verifyCode(CodeVerifyRequest(email, code, purpose)) }
 
+    suspend fun exchangeGoogleCode(code: String, verifier: String): AuthResponse =
+        call { service.exchangeGoogleCode(GoogleExchangeRequest(code, verifier)) }
+
     suspend fun library(): LibraryResponse =
         call { service.library(bearer()) }
 

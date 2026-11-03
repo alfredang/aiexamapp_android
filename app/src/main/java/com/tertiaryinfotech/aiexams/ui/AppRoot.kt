@@ -4,17 +4,19 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ListAlt
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -27,11 +29,12 @@ import com.tertiaryinfotech.aiexams.ui.screens.ExamRunnerScreen
 import com.tertiaryinfotech.aiexams.ui.screens.HistoryScreen
 import com.tertiaryinfotech.aiexams.ui.screens.MyExamsScreen
 import com.tertiaryinfotech.aiexams.ui.screens.ResultsScreen
+import com.tertiaryinfotech.aiexams.ui.theme.BrandPrimary
 
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
-    Exams("exams", "My Exams", Icons.AutoMirrored.Filled.ListAlt),
-    History("history", "History", Icons.Filled.History),
-    Account("account", "Account", Icons.Filled.Person),
+    Exams("exams", "My Exams", Icons.Filled.Checklist),
+    History("history", "History", Icons.AutoMirrored.Filled.ShowChart),
+    Account("account", "Account", Icons.Filled.AccountCircle),
 }
 
 /** Signed out → sign-in screen. Signed in → three tabs plus the full-screen runner and score report. */
@@ -53,7 +56,7 @@ fun AppRoot(session: SessionViewModel) {
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (showBar) {
-                NavigationBar {
+                NavigationBar(containerColor = Color.White) {
                     Tab.entries.forEach { tab ->
                         NavigationBarItem(
                             selected = route == tab.route,
@@ -66,6 +69,10 @@ fun AppRoot(session: SessionViewModel) {
                             },
                             icon = { Icon(tab.icon, contentDescription = null) },
                             label = { Text(tab.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = BrandPrimary, selectedTextColor = BrandPrimary,
+                                indicatorColor = BrandPrimary.copy(alpha = 0.12f),
+                            ),
                         )
                     }
                 }

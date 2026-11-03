@@ -1,0 +1,11 @@
+AI Exams is the mobile practice app for Tertiary Exams (exams.tertiaryinfotech.com). Sign in with your Tertiary Exams account to take the certification practice exams you already own — anywhere.
+
+• Exam mode, like the real test: countdown timer, flag questions for review, a Review Screen (Completed / Flagged / Incomplete), and automatic submission when time runs out.
+• Practice mode: check each answer to see whether it's right, with the explanation and its exam domain. Jump to any question from the question grid.
+• Multiple-select ("Select TWO answers") and sequencing questions.
+• A score report after every attempt: correct / total with PASS or FAIL, results by exam domain (weakest first), and a review of every question — filter by All, Missed or Flagged. Retake in one tap.
+• History: best, average and latest score for each certification, the exam domains to focus on, and every attempt you've taken.
+• Unfinished attempts resume where you left off.
+• Sign in with a 6-digit code sent to your email — no password needed.
+
+Your practice exams and scores are shared with your Tertiary Exams account, so you can switch between this app and a computer at any time. Practice exams are purchased on the Tertiary Exams website; this app is for taking the practice exams linked to your account.

@@ -22,6 +22,9 @@ interface ApiService {
     @POST("api/mobile/auth/code/verify")
     suspend fun verifyCode(@Body body: CodeVerifyRequest): AuthResponse
 
+    @POST("api/mobile/auth/google/exchange")
+    suspend fun exchangeGoogleCode(@Body body: GoogleExchangeRequest): AuthResponse
+
     @GET("api/mobile/library")
     suspend fun library(@Header("Authorization") auth: String): LibraryResponse
 

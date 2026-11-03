@@ -43,6 +43,12 @@ data class CodeVerifyRequest(
 )
 
 @Serializable
+data class GoogleExchangeRequest(
+    val code: String,
+    val verifier: String,
+)
+
+@Serializable
 data class OkResponse(val ok: Boolean = true, val message: String? = null)
 
 // ---- Library (owned practice exams) ----------------------------------------

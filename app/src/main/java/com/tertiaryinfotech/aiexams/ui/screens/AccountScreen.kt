@@ -17,18 +17,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,12 +36,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.tertiaryinfotech.aiexams.BuildConfig
 import com.tertiaryinfotech.aiexams.data.ApiException
 import com.tertiaryinfotech.aiexams.ui.SessionViewModel
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.PanTool
+import com.tertiaryinfotech.aiexams.ui.theme.BrandPrimary
+import com.tertiaryinfotech.aiexams.ui.theme.ExamColors
+import com.tertiaryinfotech.aiexams.ui.theme.Line
+import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
 import kotlinx.coroutines.launch
 
 // WhatsApp business line for feature requests and bug reports.
@@ -53,8 +58,7 @@ private const val WHATSAPP_NUMBER = "6588666375"
 private const val PRIVACY_URL = "https://www.tertiaryinfotech.com/privacy"
 private const val DEVELOPER = "Tertiary Infotech Academy Pte Ltd"
 
-/** Profile, feedback (WhatsApp), about, sign out and in-app account deletion. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Signed-in profile, privacy policy, version, sign out and in-app account deletion (iOS AccountView), plus WhatsApp feedback. */
 @Composable
 fun AccountScreen(session: SessionViewModel) {
     val context = LocalContext.current
@@ -69,7 +73,7 @@ fun AccountScreen(session: SessionViewModel) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Account", fontWeight = FontWeight.Bold) }) },
+        topBar = { LargeTitleBar("Account") },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         Column(
@@ -78,55 +82,52 @@ fun AccountScreen(session: SessionViewModel) {
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            AppCard(Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(Icons.Filled.AccountCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Column {
-                        Text(session.user?.name?.takeIf { it.isNotBlank() } ?: "Signed in", style = MaterialTheme.typography.titleMedium)
-                        Text(session.user?.email.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            SectionHeader("Signed in as")
+            AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+                session.user?.name?.takeIf { it.isNotBlank() }?.let {
+                    InfoRow(Icons.Filled.AccountCircle, it)
+                    HorizontalDivider(color = Line)
                 }
+                InfoRow(Icons.Outlined.Email, session.user?.email.orEmpty())
             }
 
-            AppCard(Modifier.fillMaxWidth()) {
-                ActionRow(Icons.Filled.Forum, "Send feedback on WhatsApp", sub = "Report a bug or suggest a feature") {
+            Text(
+                "Your practice exams and scores are shared with your Tertiary Exams account, so you can switch " +
+                    "between this app and a computer at any time.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MutedInk,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            )
+
+            AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+                ActionRow(Icons.Filled.Forum, "Send feedback on WhatsApp") {
                     val text = Uri.encode("Hi AI Exams team, I'd like to share feedback (Android app ${BuildConfig.VERSION_NAME}):\n\n")
                     open("https://wa.me/$WHATSAPP_NUMBER?text=$text".toUri())
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                ActionRow(Icons.Filled.Policy, "Privacy policy") { open(PRIVACY_URL.toUri()) }
-            }
-
-            AppCard(Modifier.fillMaxWidth()) {
-                Text("About", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "Take the practice exams on your Tertiary Exams account anywhere — timed Exam mode, " +
-                        "Practice mode with explanations, and a score report for every attempt.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Developer", style = MaterialTheme.typography.bodyMedium)
-                    Text(DEVELOPER, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                HorizontalDivider(color = Line)
+                ActionRow(Icons.Outlined.PanTool, "Privacy policy") { open(PRIVACY_URL.toUri()) }
+                HorizontalDivider(color = Line)
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Version", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", style = MaterialTheme.typography.bodyLarge, color = MutedInk)
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Version", style = MaterialTheme.typography.bodyMedium)
-                    Text("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                HorizontalDivider(color = Line)
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Developer", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text(DEVELOPER, style = MaterialTheme.typography.bodyMedium, color = MutedInk)
                 }
             }
 
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-
-            AppCard(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.height(16.dp))
+            AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
                 ActionRow(Icons.AutoMirrored.Filled.Logout, "Sign out") { session.signOut() }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                ActionRow(Icons.Filled.Delete, if (isDeleting) "Deleting…" else "Delete account",
-                    tint = MaterialTheme.colorScheme.error, enabled = !isDeleting) { showDeleteConfirm = true }
+                HorizontalDivider(color = Line)
+                ActionRow(Icons.Outlined.Delete, if (isDeleting) "Deleting…" else "Delete account",
+                    tint = ExamColors.fail, enabled = !isDeleting) { showDeleteConfirm = true }
             }
+            error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = ExamColors.fail, modifier = Modifier.padding(horizontal = 4.dp)) }
         }
     }
 
@@ -136,7 +137,7 @@ fun AccountScreen(session: SessionViewModel) {
             title = { Text("Delete your account?") },
             text = {
                 Text("Your account will be anonymized and disabled, and you will lose access to your practice exams. " +
-                    "Purchase records may be retained for legal and accounting purposes. This cannot be undone.")
+                    "Purchase records may be retained for legal and accounting purposes.")
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -152,7 +153,7 @@ fun AccountScreen(session: SessionViewModel) {
                             isDeleting = false
                         }
                     }
-                }) { Text("Delete account", color = MaterialTheme.colorScheme.error) }
+                }) { Text("Delete account", color = ExamColors.fail) }
             },
             dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") } },
         )
@@ -160,27 +161,35 @@ fun AccountScreen(session: SessionViewModel) {
 }
 
 @Composable
+private fun SectionHeader(text: String) {
+    Text(text.uppercase(), style = MaterialTheme.typography.labelMedium, color = MutedInk, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+}
+
+@Composable
+private fun InfoRow(icon: ImageVector, text: String) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(icon, contentDescription = null, tint = BrandPrimary)
+        Text(text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
 private fun ActionRow(
     icon: ImageVector,
     label: String,
-    sub: String? = null,
-    tint: Color = MaterialTheme.colorScheme.primary,
+    tint: Color = BrandPrimary,
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 8.dp),
+            .heightIn(min = 48.dp)
+            .clickable(enabled = enabled, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Icon(icon, contentDescription = null, tint = tint)
-        Column {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = if (tint == MaterialTheme.colorScheme.error) tint else MaterialTheme.colorScheme.onSurface)
-            sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = tint)
     }
 }
