@@ -103,7 +103,7 @@ fun OptionRow(
 
 /** "Select TWO answers." style hint for multiple-select and sequencing questions. */
 fun selectHint(q: Question): String? = when (q.questionType) {
-    QuestionType.MULTI -> "Select ${numberWord(q.selectCount ?: 2)} answers."
+    QuestionType.MULTI -> "Select ${numberWord(q.pickCount)} answers."
     QuestionType.ORDERING -> "Tap the steps in the correct order. Tap a step again to remove it."
     else -> null
 }

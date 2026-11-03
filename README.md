@@ -4,7 +4,7 @@ Native **Kotlin + Jetpack Compose** client for Tertiary AI Exams mobile practice
 
 It talks to the same backend (`https://exams.tertiaryinfotech.com`) and mirrors every feature of the iOS client.
 
-> **Status:** 1.3 (versionCode 5) — adds Sign in with Google — is on Google Play **Closed testing** on the corporate developer account (Tertiary Infotech Academy Pte Ltd). Production access was refused on 2026-10-31 ("requires more testing"); the closed test must run with 12+ testers for 14 more days, so re-apply on or after 2026-11-14. See [CHANGELOG.md](CHANGELOG.md).
+> **Status:** 1.4 (versionCode 6) is in Google Play review for **production** as `sg.com.tertiarycourses.aiexams` on the corporate developer account (Tertiary Infotech Academy Pte Ltd). The older `com.tertiaryinfotech.aiexams` listing is unpublished. See [CHANGELOG.md](CHANGELOG.md).
 
 <p>
   <img src="screenshot.png" alt="AI Exams — sign-in screen with email code and Sign in with Google" width="280">
@@ -36,6 +36,7 @@ Every answer is saved to the server as you go (`/api/mobile/attempts/answer`), a
 | Networking     | Retrofit 2.11 + OkHttp |
 | JSON           | kotlinx.serialization |
 | Persistence    | DataStore; token encrypted with an Android Keystore AES-GCM key |
+| Launch / icon  | `core-splashscreen` (plain light-blue launch, like iOS) · adaptive icon from the iOS artwork, with a themed (monochrome) layer |
 | Min / Target   | Android 7.0 (API 24) / Android 16 (API 36) |
 
 ## Architecture
@@ -90,7 +91,9 @@ The release artifact is an Android App Bundle at:
 app/build/outputs/bundle/release/app-release.aab
 ```
 
-Releases go to the **corporate** developer account (Tertiary Infotech Academy Pte Ltd, `6132721113732535566`) through the Android Publisher API with the shared service account — track `alpha` (Closed testing) today, `production` once production access is granted. Play App Signing manages the final distribution key; the keystore above is your upload key. Store listing copy and screenshots live in [`playstore/`](playstore/).
+Releases go to the **corporate** developer account (Tertiary Infotech Academy Pte Ltd, `6132721113732535566`) through the Android Publisher API with the shared service account — track `production` (package `sg.com.tertiarycourses.aiexams`; the Gradle `namespace` and Kotlin package stay `com.tertiaryinfotech.aiexams`). Play App Signing manages the final distribution key; the keystore above is your upload key. Store listing copy and screenshots live in [`playstore/`](playstore/).
+
+Once Google approves 1.4, the store page is <https://play.google.com/store/apps/details?id=sg.com.tertiarycourses.aiexams>.
 
 ## License
 

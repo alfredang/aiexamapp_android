@@ -1,6 +1,6 @@
 # Google Play submission guide — AI Exams (Android)
 
-Everything needed to publish `com.tertiaryinfotech.aiexams` to Google Play.
+Everything needed to publish `sg.com.tertiarycourses.aiexams` to Google Play (the earlier `com.tertiaryinfotech.aiexams` listing is unpublished).
 
 ## Build artifact
 
@@ -15,8 +15,8 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :app:bundleRelease
 ```
 
-- **Application ID:** `com.tertiaryinfotech.aiexams`
-- **versionCode:** 4 · **versionName:** 1.2 (production)
+- **Application ID:** `sg.com.tertiarycourses.aiexams`
+- **versionCode:** 6 · **versionName:** 1.4 (production)
 - **Min SDK:** 24 (Android 7.0) · **Target SDK:** 36 (Android 16)
 - **Upload key (SHA-256):** `66:05:05:C4:56:4B:FB:0C:9B:D3:27:C6:6A:9C:E0:B0:E4:6A:AF:73:39:2B:34:8B:E8:7A:2B:34:70:24:11:71`
 

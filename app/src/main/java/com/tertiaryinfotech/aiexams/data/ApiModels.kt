@@ -200,6 +200,9 @@ data class Question(
     val references: JsonElement? = null,
 ) {
     val questionType: QuestionType get() = QuestionType.from(type)
+
+    /** MULTI: how many options to pick — selectCount, else the key's size, else 2 (as on iOS). */
+    val pickCount: Int get() = maxOf(selectCount ?: correct?.size ?: 2, 1)
 }
 
 @Serializable

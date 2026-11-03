@@ -72,7 +72,7 @@ class ExamsState(private val api: () -> ApiClient) {
             val attempts = history?.attempts.orEmpty().filter { !it.isTeaser }
             val summaries = history?.exams.orEmpty().associateBy { it.examId }
             val now = System.currentTimeMillis()
-            // An exam can be owned twice (bought + granted); show it once.
+            // Server order, as on iOS. An exam can be owned twice (bought + granted); show it once.
             return (lib.bundles.flatMap { it.items } + lib.standalone)
                 .distinctBy { it.examId }
                 .map { item ->
@@ -94,7 +94,5 @@ class ExamsState(private val api: () -> ApiClient) {
                         resumePractice = mine.firstOrNull { it.inProgress && it.examMode == ExamMode.PRACTICE },
                     )
                 }
-                // Recently used first, then most recently granted.
-                .sortedByDescending { parseIso(it.lastAttempt?.startedAt ?: it.grantedAt)?.time ?: 0L }
         }
 }

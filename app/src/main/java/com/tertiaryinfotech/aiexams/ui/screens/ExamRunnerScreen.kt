@@ -89,6 +89,7 @@ import com.tertiaryinfotech.aiexams.ui.theme.Line
 import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
 import com.tertiaryinfotech.aiexams.ui.theme.Navy
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.text.selection.SelectionContainer
 
 /**
  * Full-screen attempt for both modes, laid out like the iOS runner: a navy
@@ -274,7 +275,7 @@ private fun StatusBar(vm: RunnerViewModel, isExam: Boolean, onGrid: () -> Unit) 
             Row(Modifier.semantics(mergeDescendants = true) { contentDescription = "Time remaining ${formatClock(left)}" },
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Timer, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-                Text(formatClock(left), style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace,
+                Text(formatClock(left), style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = TabularDigits),
                     fontWeight = FontWeight.SemiBold, color = color, modifier = Modifier.padding(start = 6.dp))
             }
         }
@@ -299,6 +300,7 @@ private fun QuestionBody(vm: RunnerViewModel, q: Question) {
         Modifier
             .fillMaxSize()
             .verticalScroll(scroll)
+            .readableWidth()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -319,7 +321,9 @@ private fun QuestionBody(vm: RunnerViewModel, q: Question) {
                     fontWeight = FontWeight.SemiBold, color = tint, modifier = Modifier.padding(start = 4.dp))
             }
         }
-        Text(q.stem, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = Ink)
+        SelectionContainer {
+            Text(q.stem, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = Ink)
+        }
         selectHint(q)?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = BrandPrimary, fontWeight = FontWeight.SemiBold)
         }

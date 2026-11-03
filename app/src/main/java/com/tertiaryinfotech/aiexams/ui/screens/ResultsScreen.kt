@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Flag
@@ -25,7 +23,6 @@ import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -48,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -100,7 +98,7 @@ fun ResultsScreen(session: SessionViewModel, attemptId: String, onBack: () -> Un
         topBar = {
             TopAppBar(
                 title = { Text("Results", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Done") } },
+                navigationIcon = { TextButton(onClick = onBack) { Text("Done", fontWeight = FontWeight.SemiBold) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = AppBackground),
             )
         },
@@ -130,7 +128,7 @@ fun ResultsScreen(session: SessionViewModel, attemptId: String, onBack: () -> Un
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(padding),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = readableContentPadding(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     item {
@@ -144,7 +142,7 @@ fun ResultsScreen(session: SessionViewModel, attemptId: String, onBack: () -> Un
                                 Text(d.exam.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text("$correctCount / $total", fontSize = 44.sp, fontWeight = FontWeight.Bold)
+                                        Text("$correctCount / $total", style = TextStyle(fontSize = 44.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = TabularDigits))
                                         Text("$score% · pass mark ${d.exam.passingScore}%", style = MaterialTheme.typography.bodyMedium, color = MutedInk)
                                     }
                                     PassBadge(passed)

@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,6 +57,8 @@ import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
 import com.tertiaryinfotech.aiexams.ui.theme.Navy
 import kotlinx.coroutines.launch
 import java.util.Locale
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 /**
  * Exam history: per-certification best / average / latest and domain weak
@@ -73,8 +74,10 @@ fun HistoryScreen(session: SessionViewModel, openResults: (String) -> Unit, open
 
     LaunchedEffect(Unit) { state.refresh() }
 
+    val titleScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        topBar = { LargeTitleBar("History") },
+        modifier = Modifier.nestedScroll(titleScroll.nestedScrollConnection),
+        topBar = { LargeTitleBar("History", titleScroll) },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         val history = state.history
@@ -101,7 +104,7 @@ fun HistoryScreen(session: SessionViewModel, openResults: (String) -> Unit, open
                     val selected = exams.firstOrNull { it.examId == filter }
                     val shown = attempts.filter { selected == null || it.examId == selected.examId }
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = readableContentPadding(),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         modifier = Modifier.fillMaxSize(),
                     ) {

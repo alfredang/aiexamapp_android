@@ -51,6 +51,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
 
 /** White card with a hairline border and soft shadow, like the website's cards (iOS `appCard`). */
 @Composable
@@ -89,6 +92,7 @@ fun PrimaryButton(
             containerColor = tint, contentColor = Color.White,
             disabledContainerColor = tint.copy(alpha = 0.4f), disabledContentColor = Color.White,
         ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 1.dp, disabledElevation = 0.dp),
         contentPadding = PaddingValues(horizontal = 12.dp),
         modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
     ) {
@@ -236,11 +240,24 @@ fun PassBadge(passed: Boolean, compact: Boolean = false) {
     )
 }
 
+/** iOS readableWidth(): on tablets, content stays at most 720dp wide and centred. */
+fun Modifier.readableWidth(): Modifier = wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 720.dp)
+
+/** List padding that keeps rows within [readableWidth] while the whole screen still scrolls. */
+@Composable
+fun readableContentPadding(all: Dp = 16.dp): PaddingValues {
+    val side = maxOf(all, (LocalConfiguration.current.screenWidthDp.dp - 720.dp) / 2)
+    return PaddingValues(horizontal = side, vertical = all)
+}
+
+/** Fixed-width digits for scores and counts (iOS .monospacedDigit()). */
+val TabularDigits = "tnum"
+
 @Composable
 fun StatBlock(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color = MaterialTheme.colorScheme.onSurface) {
     Column(modifier) {
         Text(label.uppercase(Locale.ROOT), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MutedInk)
-        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = valueColor)
+        Text(value, style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = TabularDigits), fontWeight = FontWeight.Bold, color = valueColor)
     }
 }
 

@@ -3,6 +3,38 @@
 All notable changes to the AI Exams Android app are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com).
 
+## [1.4] — 2026-11-03 · versionCode 6
+
+Published as a **new app**, `sg.com.tertiarycourses.aiexams`, created on the corporate Play account so it can go straight to production (the old `com.tertiaryinfotech.aiexams` came from the personal account and kept its closed-testing gate).
+
+### Changed
+- Same design and behaviour as the iOS app (1.5):
+  - New app icon (the iOS answer sheet and seal) and a plain light-blue launch screen held until your session loads.
+  - Large titles on My Exams, History and Account collapse as you scroll.
+  - On tablets, content stays at a readable width, centred.
+  - Question text can be selected.
+  - The 6-digit code field is focused when it appears.
+  - Scores, counts and the timer use fixed-width digits.
+  - Primary buttons have a soft shadow.
+  - Results has a **Done** button.
+- Any pick now counts as answered, including a partial sequence, and **Check answer** is enabled as soon as something is picked (as on iOS).
+- Multiple-select questions fall back to the answer key's size when the server sends no select count.
+- My Exams keeps the website's order.
+- Error messages match iOS ("You appear to be offline…", "Your session has ended…", "Something went wrong (HTTP n)…").
+- Portrait only on phones.
+
+### Play submission
+- New app `sg.com.tertiarycourses.aiexams` (Play app id 4974597761554398508), created 2026-11-03 on the corporate account. Its store listing was copied from the old app; the icon is new.
+- Declarations:
+  - Privacy policy https://www.tertiaryinfotech.com/privacy.
+  - No ads, no advertising ID, no financial or health features, not a government app.
+  - Target audience 18+. Content rating Everyone / PEGI 3; online content declared: exam questions load from the server.
+  - Sign in details: the App Review demo account.
+  - Data safety: imported from the old app, plus Google sign-in as an account-creation method and exam answers as user content.
+  - Category Education.
+- **Production** release "1.4" (versionCode 6), full rollout to 178 countries/regions, sent for review 2026-11-03.
+- Old app `com.tertiaryinfotech.aiexams` **unpublished** 2026-11-03 (not deleted).
+
 ## [1.3] — 2026-11-03 · versionCode 5
 
 ### Added

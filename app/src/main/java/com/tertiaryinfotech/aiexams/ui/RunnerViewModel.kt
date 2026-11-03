@@ -15,7 +15,6 @@ import com.tertiaryinfotech.aiexams.data.AttemptResponse
 import com.tertiaryinfotech.aiexams.data.ExamMode
 import com.tertiaryinfotech.aiexams.data.Question
 import com.tertiaryinfotech.aiexams.data.QuestionType
-import com.tertiaryinfotech.aiexams.ui.screens.stepsOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -109,16 +108,8 @@ class RunnerViewModel(private val api: ApiClient, val attemptId: String) : ViewM
         }
     }
 
-    fun isAnswered(q: Question): Boolean {
-        val a = answers[q.id].orEmpty()
-        return if (q.questionType == QuestionType.ORDERING) a.isNotEmpty() && a.size == stepsOf(q).size else a.isNotEmpty()
-    }
-
-    private fun isComplete(q: Question, a: List<String>): Boolean = when (q.questionType) {
-        QuestionType.MULTI -> a.size == (q.selectCount ?: 2)
-        QuestionType.ORDERING -> a.size == stepsOf(q).size
-        else -> a.isNotEmpty()
-    }
+    /** Any pick counts as answered, including a partial sequence — same rule as iOS. */
+    fun isAnswered(q: Question): Boolean = answers[q.id].orEmpty().isNotEmpty()
 
     val answeredCount: Int get() = questions.count { isAnswered(it) }
     val flaggedCount: Int get() = questions.count { flags[it.id] == true }
@@ -130,7 +121,7 @@ class RunnerViewModel(private val api: ApiClient, val attemptId: String) : ViewM
         val next = when (q.questionType) {
             QuestionType.MULTI -> when {
                 optionId in current -> current - optionId
-                current.size >= (q.selectCount ?: 2) -> current.drop(1) + optionId // replace the oldest pick
+                current.size >= q.pickCount -> current.drop(1) + optionId // replace the oldest pick
                 else -> current + optionId
             }
             else -> listOf(optionId)
@@ -147,9 +138,9 @@ class RunnerViewModel(private val api: ApiClient, val attemptId: String) : ViewM
         if (mode == ExamMode.EXAM) scheduleSave()
     }
 
-    /** Practice mode: an answer can be checked once it is complete (both picks / every step). */
+    /** Practice mode: an answer can be checked as soon as anything is picked (as on iOS). */
     fun canCheck(q: Question): Boolean =
-        mode == ExamMode.PRACTICE && !reveals.containsKey(q.id) && checking == null && isComplete(q, answers[q.id].orEmpty())
+        mode == ExamMode.PRACTICE && !reveals.containsKey(q.id) && checking == null && isAnswered(q)
 
     /** Practice mode "Check answer": save it and show whether it was right. */
     fun check(q: Question) {

@@ -76,6 +76,10 @@ import com.tertiaryinfotech.aiexams.ui.theme.Ink
 import com.tertiaryinfotech.aiexams.ui.theme.Line
 import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
 import kotlinx.coroutines.launch
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 
 private enum class AuthStep { EMAIL, CODE, PASSWORD }
 
@@ -196,6 +200,8 @@ fun AuthScreen(session: SessionViewModel) {
                         when {
                             step == AuthStep.CODE -> {
                                 Text(info ?: "We sent a 6-digit code to $trimmedEmail.", style = MaterialTheme.typography.bodyMedium, color = MutedInk)
+                                val codeFocus = remember { FocusRequester() }
+                                LaunchedEffect(Unit) { codeFocus.requestFocus() }
                                 Labeled("6-digit code") {
                                     AuthField(
                                         value = code,
@@ -207,6 +213,7 @@ fun AuthScreen(session: SessionViewModel) {
                                         textStyle = MaterialTheme.typography.headlineSmall.copy(letterSpacing = 6.sp, textAlign = TextAlign.Center),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
                                         keyboardActions = KeyboardActions(onDone = { verify() }),
+                                        modifier = Modifier.focusRequester(codeFocus),
                                     )
                                 }
                                 PrimaryButton(if (registering) "Create account" else "Sign in", busy, enabled = code.length == 6) { verify() }
@@ -382,6 +389,7 @@ private fun AuthField(
     trailingIcon: (@Composable () -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    modifier: Modifier = Modifier,
 ) {
     OutlinedTextField(
         value = value,
@@ -398,7 +406,7 @@ private fun AuthField(
             focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
             unfocusedBorderColor = Line,
         ),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
     )
 }
 

@@ -3,4 +3,11 @@
     <style name="Theme.AIExams" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
+
+    <!-- Launch: a plain light-blue screen until the saved session is loaded, like the iOS launch screen. -->
+    <style name="Theme.AIExams.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/Theme.AIExams</item>
+    </style>
 </resources>

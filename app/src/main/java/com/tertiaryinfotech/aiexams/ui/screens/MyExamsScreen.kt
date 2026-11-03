@@ -2,7 +2,6 @@ package com.tertiaryinfotech.aiexams.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -45,6 +43,9 @@ import com.tertiaryinfotech.aiexams.ui.theme.ExamColors
 import com.tertiaryinfotech.aiexams.ui.theme.Ink
 import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
 import kotlinx.coroutines.launch
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 /**
  * My Exams: every practice exam the account owns, with best/latest score and
@@ -77,8 +78,10 @@ fun MyExamsScreen(session: SessionViewModel, openAttempt: (String) -> Unit) {
         }
     }
 
+    val titleScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        topBar = { LargeTitleBar("My Exams") },
+        modifier = Modifier.nestedScroll(titleScroll.nestedScrollConnection),
+        topBar = { LargeTitleBar("My Exams", titleScroll) },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         val exams = state.ownedExams
@@ -100,7 +103,7 @@ fun MyExamsScreen(session: SessionViewModel, openAttempt: (String) -> Unit) {
                     icon = Icons.Outlined.LibraryBooks,
                 )
                 else -> LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = readableContentPadding(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
@@ -129,7 +132,7 @@ fun MyExamsScreen(session: SessionViewModel, openAttempt: (String) -> Unit) {
     startError?.let {
         AlertDialog(
             onDismissRequest = { startError = null },
-            title = { Text("Couldn't start") },
+            title = { Text("Couldn't start the exam") },
             text = { Text(it) },
             confirmButton = { TextButton(onClick = { startError = null }) { Text("OK") } },
         )
@@ -200,12 +203,13 @@ private fun ExamCard(
 /** iOS colours a score green only once it reaches the pass mark. */
 fun goodColor(score: Int?, passMark: Int) = if ((score ?: -1) >= passMark) ExamColors.pass else Ink
 
-/** Left-aligned bold title bar on the app background, like an iOS large title. */
+/** iOS large title: big and left-aligned, collapsing into the bar as the list scrolls. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LargeTitleBar(title: String) {
-    TopAppBar(
-        title = { Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = AppBackground),
+fun LargeTitleBar(title: String, scrollBehavior: TopAppBarScrollBehavior) {
+    LargeTopAppBar(
+        title = { Text(title, fontWeight = FontWeight.Bold) },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = AppBackground, scrolledContainerColor = AppBackground),
+        scrollBehavior = scrollBehavior,
     )
 }

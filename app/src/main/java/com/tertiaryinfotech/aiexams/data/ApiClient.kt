@@ -42,7 +42,7 @@ class ApiClient(
     }
 
     private fun bearer(): String {
-        val token = tokenProvider() ?: throw ApiException("Please sign in again.")
+        val token = tokenProvider() ?: throw ApiException("Your session has ended. Please sign in again.")
         return "Bearer $token"
     }
 
@@ -53,10 +53,10 @@ class ApiClient(
         val raw = e.response()?.errorBody()?.string()
         val message = raw?.let {
             runCatching { json.decodeFromString<ServerError>(it).error }.getOrNull()
-        } ?: if (e.code() == 401) "Your session has expired. Please sign in again." else "Server returned HTTP ${e.code()}."
+        } ?: if (e.code() == 401) "Your session has ended. Please sign in again." else "Something went wrong (HTTP ${e.code()}). Please try again."
         throw ApiException(message)
     } catch (e: IOException) {
-        throw ApiException("Network error. Check your connection and try again.")
+        throw ApiException("You appear to be offline. Check your connection and try again.")
     } catch (e: ApiException) {
         throw e
     } catch (e: Exception) {

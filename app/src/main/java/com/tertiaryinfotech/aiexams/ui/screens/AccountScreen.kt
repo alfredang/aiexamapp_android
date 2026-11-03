@@ -52,6 +52,9 @@ import com.tertiaryinfotech.aiexams.ui.theme.ExamColors
 import com.tertiaryinfotech.aiexams.ui.theme.Line
 import com.tertiaryinfotech.aiexams.ui.theme.MutedInk
 import kotlinx.coroutines.launch
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 // WhatsApp business line for feature requests and bug reports.
 private const val WHATSAPP_NUMBER = "6588666375"
@@ -60,6 +63,7 @@ private const val DEVELOPER = "Tertiary Infotech Academy Pte Ltd"
 
 /** Signed-in profile, privacy policy, version, sign out and in-app account deletion (iOS AccountView), plus WhatsApp feedback. */
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun AccountScreen(session: SessionViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -72,8 +76,10 @@ fun AccountScreen(session: SessionViewModel) {
         catch (e: Exception) { Toast.makeText(context, "No app can open this link.", Toast.LENGTH_SHORT).show() }
     }
 
+    val titleScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        topBar = { LargeTitleBar("Account") },
+        modifier = Modifier.nestedScroll(titleScroll.nestedScrollConnection),
+        topBar = { LargeTitleBar("Account", titleScroll) },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         Column(
@@ -81,6 +87,7 @@ fun AccountScreen(session: SessionViewModel) {
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .readableWidth()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

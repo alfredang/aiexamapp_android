@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon silhouette of the launcher art (answer sheet + seal), same geometry as the foreground layer. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M40.05,27.8h24.3a5.75,5.75 0,0 1,5.75 5.75v37.4a5.75,5.75 0,0 1,-5.75 5.75h-24.3a5.75,5.75 0,0 1,-5.75 -5.75v-37.4a5.75,5.75 0,0 1,5.75 -5.75z M38.3,33.4h27.7v6.3h-27.7z M39.2,44.3h25.5v1.9h-25.5z M39.2,49.6h25.5v2h-25.5z M39.2,55h25.5v1.9h-25.5z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M66,67m-7.7,0a7.7,7.7 0,1 1,15.4 0a7.7,7.7 0,1 1,-15.4 0" />
+</vector>
