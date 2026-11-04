@@ -1,10 +1,12 @@
 # AI Exams — Android
 
+<p><a href="https://play.google.com/store/apps/details?id=sg.com.tertiarycourses.aiexams"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a></p>
+
 Native **Kotlin + Jetpack Compose** client for Tertiary AI Exams mobile practice — the Android counterpart to the [iOS app](https://github.com/alfredang/aiexamapp).
 
 It talks to the same backend (`https://exams.tertiaryinfotech.com`) and mirrors every feature of the iOS client.
 
-> **Status:** 1.4 (versionCode 6) is in Google Play review for **production** as `sg.com.tertiarycourses.aiexams` on the corporate developer account (Tertiary Infotech Academy Pte Ltd). The older `com.tertiaryinfotech.aiexams` listing is unpublished. See [CHANGELOG.md](CHANGELOG.md).
+> **Status:** 1.4 (versionCode 6) is live on Google Play in **production** as `sg.com.tertiarycourses.aiexams` on the corporate developer account (Tertiary Infotech Academy Pte Ltd). The older `com.tertiaryinfotech.aiexams` listing is unpublished. See [CHANGELOG.md](CHANGELOG.md).
 
 <p>
   <img src="screenshot.png" alt="AI Exams — sign-in screen with email code and Sign in with Google" width="280">
