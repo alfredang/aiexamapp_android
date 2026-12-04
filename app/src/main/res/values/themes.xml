@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AIExams" parent="android:Theme.Material.Light.NoActionBar">
+    <!-- AppCompat parent: on Android 7–8.1 androidx.biometric draws its fingerprint dialog with
+         AppCompat's AlertDialog, which crashes under a non-AppCompat theme. -->
+    <style name="Theme.AIExams" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorAccent">@color/brand_primary</item>
     </style>
 
     <!-- Launch: a plain light-blue screen until the saved session is loaded, like the iOS launch screen. -->

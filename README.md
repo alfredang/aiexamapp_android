@@ -6,7 +6,7 @@ Native **Kotlin + Jetpack Compose** client for Tertiary AI Exams mobile practice
 
 It talks to the same backend (`https://exams.tertiaryinfotech.com`) and mirrors every feature of the iOS client.
 
-> **Status:** 1.4 (versionCode 6) is live on Google Play in **production** as `sg.com.tertiarycourses.aiexams` on the corporate developer account (Tertiary Infotech Academy Pte Ltd). The older `com.tertiaryinfotech.aiexams` listing is unpublished. See [CHANGELOG.md](CHANGELOG.md).
+> **Status:** 1.5 (versionCode 7) is live on Google Play in **production** as `sg.com.tertiarycourses.aiexams` on the corporate developer account (Tertiary Infotech Academy Pte Ltd). The older `com.tertiaryinfotech.aiexams` listing is unpublished. See [CHANGELOG.md](CHANGELOG.md).
 
 <p>
   <img src="screenshot.png" alt="AI Exams — sign-in screen with email code and Sign in with Google" width="280">
@@ -18,13 +18,15 @@ The app does one job: customers take the practice exams **they already own** on 
 
 - **Sign in** with a one-time email code (passwordless) or **Sign in with Google**, or **create an account** with full name + email (or Sign up with Google). Password sign-in stays available (used by store reviewers' demo account).
   - Google uses the website's own Google login: the app opens `/api/mobile/auth/google/start` in a Custom Tab with a PKCE challenge, the server redirects to `aiexams://auth/callback?code=…&state=…`, and the app trades the code at `/api/mobile/auth/google/exchange` for its token. No Google client id lives in the app.
+- **Biometric unlock** (fingerprint or face, device PIN as fallback) — optional, offered once after sign-in; locks on launch and after 30 s or more in the background, above every screen including a running exam (`androidx.biometric`, `BIOMETRIC_WEAK | DEVICE_CREDENTIAL`).
+- **Stay signed in** for 1, 3, 7 or 30 days (default 30), chosen on the sign-in screen or in Account → Security; the session ends on the device when it passes.
 - **My Exams** — owned practice exams with best/latest score and one-tap **Exam mode** (timed, primary) or **Practice mode**; unfinished attempts resume.
 - **Exam mode** — countdown from the server's `remainingSec`, flag for review, Review Screen (Completed / Flagged / Incomplete, Review All / Review Flagged / Submit Exam), submit only when every question is answered, auto-submit at 0, domain hidden until results.
 - **Practice mode** — pick an answer, then **Check answer** to reveal right / wrong, the explanation, exam domain and references; finish any time.
 - Question types: single answer, multiple select ("Select N answers"), true/false, sequencing (tap Step 1…N in order).
 - **Score report** — correct / total, PASS / FAIL, domains weakest first, review list (All / Missed / Flagged), Retake.
 - **History** — per-exam best / average / latest and domain performance, every attempt.
-- **Account** — profile, WhatsApp feedback, privacy policy, about/version, sign out, in-app account deletion.
+- **Account** — profile, Security (stay signed in, biometric unlock), WhatsApp feedback, privacy policy, about/version, sign out, in-app account deletion.
 
 Every answer is saved to the server as you go (`/api/mobile/attempts/answer`), and scores come from `/api/mobile/attempts/submit` — never computed on the device.
 
@@ -44,10 +46,10 @@ Every answer is saved to the server as you go (`/api/mobile/attempts/answer`), a
 ## Architecture
 
 ```
-data/        ApiModels · ApiService (Retrofit) · ApiClient · SessionStore (DataStore) · TokenCipher (Keystore) · GoogleSignIn (Custom Tab + PKCE)
-ui/          SessionViewModel · ExamsState (library + history) · RunnerViewModel · AppRoot (tabs + NavHost)
+data/        ApiModels · ApiService (Retrofit) · ApiClient · SessionStore (DataStore) · TokenCipher (Keystore) · GoogleSignIn (Custom Tab + PKCE) · SessionPolicy · DevicePrefs
+ui/          SessionViewModel · Biometrics (BiometricPrompt) · ExamsState (library + history) · RunnerViewModel · AppRoot (tabs + NavHost)
 ui/theme/    Brand palette (light only, matching iOS and the website), pass/fail colours
-ui/screens/  Auth · MyExams · History · ExamRunner · Results · Account · QuestionViews · Components
+ui/screens/  Auth · MyExams · History · ExamRunner · Results · Account · SecurityViews (lock, prompt, duration) · QuestionViews · Components
 ```
 
 The DTOs in `data/ApiModels.kt` match the `/api/mobile/*` JSON contract exactly, so the same backend serves both the iOS and Android apps.
@@ -60,6 +62,9 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 # Debug APK
 ./gradlew :app:assembleDebug
+
+# Unit tests (session expiry and lock timing)
+./gradlew :app:testDebugUnitTest
 
 # Signed release App Bundle (requires keystore.properties + a keystore — see below)
 ./gradlew :app:bundleRelease

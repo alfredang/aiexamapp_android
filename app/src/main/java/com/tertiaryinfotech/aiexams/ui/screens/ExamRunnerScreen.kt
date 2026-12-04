@@ -244,7 +244,8 @@ fun ExamRunnerScreen(
         )
     }
 
-    vm.submitError?.let { err ->
+    // Not while locked: a dialog opened now would sit above the lock view.
+    vm.submitError?.takeIf { !session.isLocked }?.let { err ->
         AlertDialog(
             onDismissRequest = { vm.submitError = null },
             title = { Text("Something went wrong") },

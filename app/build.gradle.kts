@@ -23,8 +23,8 @@ android {
         applicationId = "sg.com.tertiarycourses.aiexams"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.4"
+        versionCode = 7
+        versionName = "1.5"
         vectorDrawables { useSupportLibrary = true }
         // Production API. A debug build can point elsewhere with
         // ./gradlew assembleDebug -PapiBase=http://10.0.2.2:3040/ (local dev server).
@@ -102,6 +102,13 @@ dependencies {
 
     // Token persistence
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // Biometric unlock (BiometricPrompt needs a FragmentActivity; fragment pinned to a current release)
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+    implementation("androidx.appcompat:appcompat:1.7.0") // theme for the API 24–27 fingerprint dialog
+
+    testImplementation("junit:junit:4.13.2")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

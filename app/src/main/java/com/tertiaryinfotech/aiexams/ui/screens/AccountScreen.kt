@@ -17,7 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material3.Switch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.tertiaryinfotech.aiexams.BuildConfig
 import com.tertiaryinfotech.aiexams.data.ApiException
+import com.tertiaryinfotech.aiexams.ui.LocalBiometricAuthenticator
 import com.tertiaryinfotech.aiexams.ui.SessionViewModel
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -67,6 +71,7 @@ private const val DEVELOPER = "Tertiary Infotech Academy Pte Ltd"
 fun AccountScreen(session: SessionViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val biometrics = LocalBiometricAuthenticator.current
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var isDeleting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -103,6 +108,42 @@ fun AccountScreen(session: SessionViewModel) {
             Text(
                 "Your practice exams and scores are shared with your Tertiary Exams account, so you can switch " +
                     "between this app and a computer at any time.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MutedInk,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            )
+
+            SectionHeader("Security")
+            AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Icon(Icons.Outlined.Timer, contentDescription = null, tint = BrandPrimary)
+                    Text("Stay signed in", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    StaySignedInMenu(session.stayDays, onSelect = session::updateStayDays)
+                }
+                // Shown when the device can use biometrics (or it is on, so it can be turned off).
+                if (session.biometricAvailable || session.biometricEnabled) {
+                    HorizontalDivider(color = Line)
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Icon(Icons.Filled.Fingerprint, contentDescription = null, tint = BrandPrimary)
+                        Text("Unlock with biometrics", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Switch(
+                            checked = session.biometricEnabled,
+                            onCheckedChange = { on ->
+                                if (!on) session.updateBiometricEnabled(false)
+                                // Turning it on needs one successful prompt first; a failure or cancel leaves it off.
+                                else biometrics?.authenticate { ok, err ->
+                                    if (ok) session.updateBiometricEnabled(true)
+                                    else if (err != null) Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+            Text(
+                "You'll stay signed in until ${formatLocalDateTime(session.sessionExpiresAt)}. Changing this counts from now.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MutedInk,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),

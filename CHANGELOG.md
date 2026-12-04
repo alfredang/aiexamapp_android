@@ -3,6 +3,17 @@
 All notable changes to the AI Exams Android app are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com).
 
+## [1.5] — 2026-12-04 · versionCode 7
+
+### Added
+- Biometric unlock: open AI Exams with your fingerprint or face. Turn it on in Account → Security.
+- Stay signed in for 1, 3, 7 or 30 days (default 30). Choose in Account → Security or on the sign-in screen.
+- After you sign in, a one-time prompt asks if you want to turn on biometric unlock.
+
+### Play submission
+- Production track, full rollout, 2026-12-04, via the Android Publisher API (shared service account; ownership on the corporate account 6132721113732535566 proven by `users.list`, 403 on the personal account). Read back: production 1.5 [7] completed.
+- Theme parent moved to AppCompat, which androidx.biometric 1.1.0 needs for its dialog on Android 7–8.1.
+
 ## [1.4] — 2026-11-03 · versionCode 6
 
 Published as a **new app**, `sg.com.tertiarycourses.aiexams`, created on the corporate Play account so it can go straight to production (the old `com.tertiaryinfotech.aiexams` came from the personal account and kept its closed-testing gate).

@@ -297,6 +297,8 @@ fun AuthScreen(session: SessionViewModel) {
                     }
                 }
 
+                StaySignedInRow(session, enabled = !busy && !session.googleBusy)
+
                 Text(
                     "Use the same account as the Tertiary Exams website. Your practice exams appear here automatically.",
                     style = MaterialTheme.typography.bodySmall,
