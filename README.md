@@ -6,7 +6,7 @@ Native **Kotlin + Jetpack Compose** client for Tertiary AI Exams mobile practice
 
 It talks to the same backend (`https://exams.tertiaryinfotech.com`) and mirrors every feature of the iOS client.
 
-> **Status:** 1.5 (versionCode 7) is live on Google Play in **production** as `sg.com.tertiarycourses.aiexams` on the corporate developer account (Tertiary Infotech Academy Pte Ltd). The older `com.tertiaryinfotech.aiexams` listing is unpublished. See [CHANGELOG.md](CHANGELOG.md).
+> **Status:** 1.9 (versionCode 8) is live on Google Play in **production** as `sg.com.tertiarycourses.aiexams` on the corporate developer account (Tertiary Infotech Academy Pte Ltd). The older `com.tertiaryinfotech.aiexams` listing is unpublished. See [CHANGELOG.md](CHANGELOG.md).
 
 <p>
   <img src="screenshot.png" alt="AI Exams — sign-in screen with email code and Sign in with Google" width="280">
@@ -26,7 +26,7 @@ The app does one job: customers take the practice exams **they already own** on 
 - Question types: single answer, multiple select ("Select N answers"), true/false, sequencing (tap Step 1…N in order).
 - **Score report** — correct / total, PASS / FAIL, domains weakest first, review list (All / Missed / Flagged), Retake.
 - **History** — per-exam best / average / latest and domain performance, every attempt.
-- **Account** — profile, Security (stay signed in, biometric unlock), WhatsApp feedback, privacy policy, about/version, sign out, in-app account deletion.
+- **Account** — profile, Security (stay signed in, biometric unlock), WhatsApp feedback, privacy policy, terms of use, about/version, sign out, in-app account deletion.
 
 Every answer is saved to the server as you go (`/api/mobile/attempts/answer`), and scores come from `/api/mobile/attempts/submit` — never computed on the device.
 
@@ -40,7 +40,7 @@ Every answer is saved to the server as you go (`/api/mobile/attempts/answer`), a
 | Networking     | Retrofit 2.11 + OkHttp |
 | JSON           | kotlinx.serialization |
 | Persistence    | DataStore; token encrypted with an Android Keystore AES-GCM key |
-| Launch / icon  | `core-splashscreen` (plain light-blue launch, like iOS) · adaptive icon from the iOS artwork, with a themed (monochrome) layer |
+| Launch / icon  | `core-splashscreen` (plain light-blue launch, like iOS) · adaptive icon (TIA Exams, drawn by the iOS repo's `scripts/make_icon.swift`), with a themed (monochrome) layer |
 | Min / Target   | Android 7.0 (API 24) / Android 16 (API 36) |
 
 ## Architecture

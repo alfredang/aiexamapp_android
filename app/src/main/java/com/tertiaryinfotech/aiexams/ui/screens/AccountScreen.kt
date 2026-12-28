@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.PanTool
 import com.tertiaryinfotech.aiexams.ui.theme.BrandPrimary
 import com.tertiaryinfotech.aiexams.ui.theme.ExamColors
@@ -63,6 +64,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 // WhatsApp business line for feature requests and bug reports.
 private const val WHATSAPP_NUMBER = "6588666375"
 private const val PRIVACY_URL = "https://www.tertiaryinfotech.com/privacy"
+private const val TERMS_URL = "https://www.tertiaryinfotech.com/terms"
 private const val DEVELOPER = "Tertiary Infotech Academy Pte Ltd"
 
 /** Signed-in profile, privacy policy, version, sign out and in-app account deletion (iOS AccountView), plus WhatsApp feedback. */
@@ -156,6 +158,8 @@ fun AccountScreen(session: SessionViewModel) {
                 }
                 HorizontalDivider(color = Line)
                 ActionRow(Icons.Outlined.PanTool, "Privacy policy") { open(PRIVACY_URL.toUri()) }
+                HorizontalDivider(color = Line)
+                ActionRow(Icons.Outlined.Description, "Terms of use") { open(TERMS_URL.toUri()) }
                 HorizontalDivider(color = Line)
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Version", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

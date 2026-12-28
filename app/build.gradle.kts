@@ -23,8 +23,8 @@ android {
         applicationId = "sg.com.tertiarycourses.aiexams"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.5"
+        versionCode = 8
+        versionName = "1.9"
         vectorDrawables { useSupportLibrary = true }
         // Production API. A debug build can point elsewhere with
         // ./gradlew assembleDebug -PapiBase=http://10.0.2.2:3040/ (local dev server).

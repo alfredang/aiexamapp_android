@@ -3,6 +3,19 @@
 All notable changes to the AI Exams Android app are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com).
 
+## [1.9] — 2026-12-29 · versionCode 8
+
+Version name jumps from 1.5 to 1.9 to match the iOS app.
+
+### Changed
+- New app icon: TIA Exams, in the same style as our other Tertiary apps.
+
+### Added
+- Terms of use link in Account.
+
+### Play submission
+- Production track, full rollout, 2026-12-29, via the Android Publisher API, with the new 512 px store icon in the same edit (ownership on the corporate account 6132721113732535566 proven by `users.list`, 403 on the personal account). Read back: production 1.9 [8] completed.
+
 ## [1.5] — 2026-12-04 · versionCode 7
 
 ### Added
