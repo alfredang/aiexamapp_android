@@ -1,7 +1,15 @@
 # Changelog
 
-All notable changes to the AI Exams Android app are documented here.
+All notable changes to the TIA Exams Android app are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com).
+
+## [1.9] — 2026-12-29 · versionCode 9
+
+### Changed
+- AI Exams is now TIA Exams: a new name to go with the new app icon.
+
+### Play submission
+- Production track, full rollout, 2026-12-29, via the Android Publisher API. The same edit renamed the store listing (title and description) and replaced the feature graphic. Read back: production 1.9 [9] completed.
 
 ## [1.9] — 2026-12-29 · versionCode 8
 

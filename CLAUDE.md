@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-AI Exams: native Android app (Kotlin 2.0, Jetpack Compose Material 3, Navigation Compose, Retrofit 2.11 + OkHttp, kotlinx.serialization, single `:app` module). Customers take the certification practice exams they already own and review their results. Backend is `https://exams.tertiaryinfotech.com/`, routes under `/api/mobile/*`, the same contract the iOS app uses. iOS twin: `/Users/alfredang/projects/tertiary/mobile/iOS/aiexamapp`.
+TIA Exams: native Android app (Kotlin 2.0, Jetpack Compose Material 3, Navigation Compose, Retrofit 2.11 + OkHttp, kotlinx.serialization, single `:app` module). Customers take the certification practice exams they already own and review their results. Backend is `https://exams.tertiaryinfotech.com/`, routes under `/api/mobile/*`, the same contract the iOS app uses. iOS twin: `/Users/alfredang/projects/tertiary/mobile/iOS/aiexamapp`.
 
 ## Identity (do not change)
 

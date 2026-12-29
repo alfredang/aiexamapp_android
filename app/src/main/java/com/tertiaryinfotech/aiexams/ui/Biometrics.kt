@@ -8,7 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /** Biometric unlock (the Android counterpart of the iOS app's Face ID lock). */
 object Biometrics {
-    const val PROMPT_TITLE = "Unlock AI Exams"
+    const val PROMPT_TITLE = "Unlock TIA Exams"
     const val PROMPT_SUBTITLE = "Confirm it's you to open your practice exams"
 
     /**

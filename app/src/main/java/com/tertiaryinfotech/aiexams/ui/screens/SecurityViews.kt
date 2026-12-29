@@ -84,7 +84,7 @@ fun LockOverlay(session: SessionViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Logo, "AI Exams is locked", the signed-in email, Unlock and Sign out (iOS LockView). */
+/** Logo, "TIA Exams is locked", the signed-in email, Unlock and Sign out (iOS LockView). */
 @Composable
 private fun LockScreen(session: SessionViewModel) {
     val authenticator = LocalBiometricAuthenticator.current
@@ -126,7 +126,7 @@ private fun LockScreen(session: SessionViewModel) {
             ) {
                 Image(painterResource(R.drawable.logo_mark), contentDescription = null, modifier = Modifier.size(72.dp))
                 Text(
-                    "AI Exams is locked",
+                    "TIA Exams is locked",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = Ink,
@@ -157,7 +157,7 @@ fun BiometricOfferDialog(session: SessionViewModel) {
         onDismissRequest = { session.showBiometricOffer = false },
         icon = { Icon(Icons.Filled.Fingerprint, contentDescription = null, tint = BrandPrimary) },
         title = { Text("Unlock with biometrics?") },
-        text = { Text("Use your fingerprint or face to open AI Exams, so no one else can see your exams on this device.") },
+        text = { Text("Use your fingerprint or face to open TIA Exams, so no one else can see your exams on this device.") },
         confirmButton = {
             TextButton(onClick = {
                 session.showBiometricOffer = false

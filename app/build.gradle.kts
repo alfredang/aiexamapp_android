@@ -23,7 +23,7 @@ android {
         applicationId = "sg.com.tertiarycourses.aiexams"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
+        versionCode = 9
         versionName = "1.9"
         vectorDrawables { useSupportLibrary = true }
         // Production API. A debug build can point elsewhere with

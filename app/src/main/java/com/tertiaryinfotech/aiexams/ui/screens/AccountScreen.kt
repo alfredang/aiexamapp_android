@@ -153,7 +153,7 @@ fun AccountScreen(session: SessionViewModel) {
 
             AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
                 ActionRow(Icons.Filled.Forum, "Send feedback on WhatsApp") {
-                    val text = Uri.encode("Hi AI Exams team, I'd like to share feedback (Android app ${BuildConfig.VERSION_NAME}):\n\n")
+                    val text = Uri.encode("Hi TIA Exams team, I'd like to share feedback (Android app ${BuildConfig.VERSION_NAME}):\n\n")
                     open("https://wa.me/$WHATSAPP_NUMBER?text=$text".toUri())
                 }
                 HorizontalDivider(color = Line)

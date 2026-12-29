@@ -1,4 +1,4 @@
-# Google Play submission guide — AI Exams (Android)
+# Google Play submission guide — TIA Exams (Android)
 
 Everything needed to publish `sg.com.tertiarycourses.aiexams` to Google Play (the earlier `com.tertiaryinfotech.aiexams` listing is unpublished).
 
@@ -46,13 +46,13 @@ with the status bar in demo mode (9:41). There is no catalog any more — don't 
 
 ## Store listing copy
 
-**App name:** AI Exams
+**App name:** TIA Exams
 
 **Short description (≤80 chars):**
 > Take your certification practice exams anywhere — timed Exam mode and Practice.
 
 **Full description:**
-> AI Exams is the mobile practice app for Tertiary Exams (exams.tertiaryinfotech.com).
+> TIA Exams is the mobile practice app for Tertiary Exams (exams.tertiaryinfotech.com).
 > Sign in with your Tertiary Exams account to take the certification practice exams
 > you already own — anywhere. (Full text: `listing-description.txt`.)
 
@@ -75,7 +75,7 @@ to all violence/sexual/gambling/controlled-substance questions.
 ## Step-by-step upload
 
 1. Go to <https://play.google.com/console> (one-time $25 developer registration if not done).
-2. **Create app** → name "AI Exams", language English (US), App, Free.
+2. **Create app** → name "TIA Exams", language English (US), App, Free.
 3. **Set up your app** checklist:
    - App access → "All functionality available without restrictions"? No — provide a
      **test login** (a real account on the backend) so reviewers can sign in.

@@ -1,4 +1,4 @@
-AI Exams is the mobile practice app for Tertiary Exams (exams.tertiaryinfotech.com). Sign in with your Tertiary Exams account to take the certification practice exams you already own — anywhere.
+TIA Exams is the mobile practice app for Tertiary Exams (exams.tertiaryinfotech.com). Sign in with your Tertiary Exams account to take the certification practice exams you already own — anywhere.
 
 • Exam mode, like the real test: countdown timer, flag questions for review, a Review Screen (Completed / Flagged / Incomplete), and automatic submission when time runs out.
 • Practice mode: check each answer to see whether it's right, with the explanation and its exam domain. Jump to any question from the question grid.
